@@ -17,13 +17,13 @@ async function getJson<T>(url: string): Promise<T> {
 /** Load a channel by slug or numeric id, merging all content pages + connections. */
 export async function fetchChannel(
   slugOrId: string,
-  options: { withConnections?: boolean } = {},
+  options: { withConnections?: boolean; maxPages?: number } = {},
 ): Promise<ArenaChannel> {
-  const first = await getJson<ArenaChannel & { current_page?: number; total_pages?: number }>(
-    `${API}/channels/${encodeURIComponent(slugOrId)}?page=1&per=100`,
-  );
+  const first = await getJson<
+    ArenaChannel & { current_page?: number; total_pages?: number }
+  >(`${API}/channels/${encodeURIComponent(slugOrId)}?page=1&per=100`);
 
-  const totalPages = first.total_pages ?? 1;
+  const totalPages = Math.min(first.total_pages ?? 1, options.maxPages ?? 20);
   const contents = [...(first.contents ?? [])];
 
   if (totalPages > 1) {
@@ -53,6 +53,15 @@ export async function fetchChannel(
   }
 
   return channel;
+}
+
+/** Lightweight preview for search result cards */
+export async function fetchChannelPreview(
+  slugOrId: string,
+): Promise<ArenaChannelSummary> {
+  return getJson<ArenaChannelSummary>(
+    `${API}/channels/${encodeURIComponent(slugOrId)}?page=1&per=8`,
+  );
 }
 
 export async function searchChannels(

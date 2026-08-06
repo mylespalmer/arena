@@ -10,10 +10,12 @@ import {
 } from 'react';
 import { fetchChannel, searchChannels } from '../api/arena';
 import type {
-  ArenaChannel,
   ArenaSearchResponse,
+  LayoutDensity,
   StreamColumn,
 } from '../types/arena';
+
+const DENSITY_KEY = 'arena-layout-density';
 
 function readHashSlugs(): string[] {
   const hash = window.location.hash.replace(/^#/, '').trim();
@@ -36,7 +38,10 @@ function shuffleIds(ids: number[]): number[] {
   return copy;
 }
 
-function columnFromChannel(channel: ArenaChannel, requestedSlug: string): StreamColumn {
+function columnFromChannel(
+  channel: Awaited<ReturnType<typeof fetchChannel>>,
+  requestedSlug: string,
+): StreamColumn {
   const contents = channel.contents ?? [];
   return {
     slug: channel.slug || requestedSlug,
@@ -45,11 +50,19 @@ function columnFromChannel(channel: ArenaChannel, requestedSlug: string): Stream
   };
 }
 
+function readDensity(): LayoutDensity {
+  const stored = localStorage.getItem(DENSITY_KEY);
+  return stored === 'focus' ? 'focus' : 'dense';
+}
+
 interface State {
   columns: StreamColumn[];
   loading: boolean;
+  loadingLabel: string | null;
   error: string | null;
+  toast: string | null;
   addPanelOpen: boolean;
+  density: LayoutDensity;
   search: {
     open: boolean;
     term: string;
@@ -62,8 +75,9 @@ interface State {
 type Action =
   | { type: 'HYDRATE_START' }
   | { type: 'HYDRATE_DONE'; columns: StreamColumn[]; error?: string }
-  | { type: 'SET_LOADING'; loading: boolean }
+  | { type: 'SET_LOADING'; loading: boolean; label?: string | null }
   | { type: 'SET_ERROR'; error: string | null }
+  | { type: 'SET_TOAST'; toast: string | null }
   | { type: 'OPEN_ADD' }
   | { type: 'CLOSE_ADD' }
   | { type: 'ADD_COLUMN'; column: StreamColumn }
@@ -72,13 +86,17 @@ type Action =
   | { type: 'REORDER_COLUMNS'; slugs: string[] }
   | { type: 'SEARCH_START'; term: string; page: number }
   | { type: 'SEARCH_SUCCESS'; result: ArenaSearchResponse }
-  | { type: 'SEARCH_CLOSE' };
+  | { type: 'SEARCH_CLOSE' }
+  | { type: 'SET_DENSITY'; density: LayoutDensity };
 
 const initialState: State = {
   columns: [],
   loading: false,
+  loadingLabel: null,
   error: null,
+  toast: null,
   addPanelOpen: false,
+  density: readDensity(),
   search: { open: false, term: '', page: 1, result: null },
   hydrated: false,
 };
@@ -86,39 +104,60 @@ const initialState: State = {
 function reducer(state: State, action: Action): State {
   switch (action.type) {
     case 'HYDRATE_START':
-      return { ...state, loading: true, error: null };
+      return {
+        ...state,
+        loading: true,
+        loadingLabel: 'Loading mix…',
+        error: null,
+      };
     case 'HYDRATE_DONE':
       return {
         ...state,
         loading: false,
+        loadingLabel: null,
         hydrated: true,
         columns: action.columns,
         error: action.error ?? null,
       };
     case 'SET_LOADING':
-      return { ...state, loading: action.loading };
+      return {
+        ...state,
+        loading: action.loading,
+        loadingLabel: action.loading ? action.label ?? 'Loading…' : null,
+      };
     case 'SET_ERROR':
-      return { ...state, error: action.error, loading: false };
+      return { ...state, error: action.error, loading: false, loadingLabel: null };
+    case 'SET_TOAST':
+      return { ...state, toast: action.toast };
     case 'OPEN_ADD':
       return { ...state, addPanelOpen: true };
     case 'CLOSE_ADD':
       return { ...state, addPanelOpen: false };
     case 'ADD_COLUMN': {
       if (state.columns.some((c) => c.slug === action.column.slug)) {
-        return { ...state, addPanelOpen: false, loading: false };
+        return {
+          ...state,
+          addPanelOpen: false,
+          loading: false,
+          loadingLabel: null,
+          toast: 'Already in this mix',
+        };
       }
       return {
         ...state,
         columns: [...state.columns, action.column],
         addPanelOpen: false,
         loading: false,
+        loadingLabel: null,
         error: null,
+        toast: `Added ${action.column.channel.title}`,
       };
     }
     case 'REMOVE_COLUMN':
       return {
         ...state,
         columns: state.columns.filter((c) => c.slug !== action.slug),
+        toast: 'Removed from mix',
       };
     case 'SHUFFLE_COLUMN':
       return {
@@ -140,6 +179,7 @@ function reducer(state: State, action: Action): State {
       return {
         ...state,
         loading: true,
+        loadingLabel: 'Searching…',
         error: null,
         search: {
           ...state.search,
@@ -152,6 +192,7 @@ function reducer(state: State, action: Action): State {
       return {
         ...state,
         loading: false,
+        loadingLabel: null,
         addPanelOpen: false,
         search: {
           open: true,
@@ -165,6 +206,8 @@ function reducer(state: State, action: Action): State {
         ...state,
         search: { open: false, term: '', page: 1, result: null },
       };
+    case 'SET_DENSITY':
+      return { ...state, density: action.density };
     default:
       return state;
   }
@@ -182,6 +225,11 @@ interface StreamContextValue {
   runSearch: (term: string, page?: number) => Promise<void>;
   closeSearch: () => void;
   clearError: () => void;
+  clearToast: () => void;
+  setDensity: (density: LayoutDensity) => void;
+  loadMixHash: (hash: string) => void;
+  copyMixLink: () => Promise<void>;
+  jumpToColumn: (slug: string) => void;
 }
 
 const StreamContext = createContext<StreamContextValue | null>(null);
@@ -190,8 +238,16 @@ export function StreamProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
   const columnsRef = useRef(state.columns);
   columnsRef.current = state.columns;
+  const toastTimer = useRef<number | null>(null);
 
-  // Hydrate from URL hash on mount + when the hash changes
+  const showToast = useCallback((toast: string) => {
+    dispatch({ type: 'SET_TOAST', toast });
+    if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => {
+      dispatch({ type: 'SET_TOAST', toast: null });
+    }, 2400);
+  }, []);
+
   useEffect(() => {
     let active = true;
     let seq = 0;
@@ -201,7 +257,6 @@ export function StreamProvider({ children }: { children: ReactNode }) {
       const slugs = readHashSlugs();
       const current = columnsRef.current.map((c) => c.slug);
 
-      // Skip if already showing exactly these slugs (order-sensitive)
       if (
         slugs.length === current.length &&
         slugs.every((s, i) => current[i] === s)
@@ -226,7 +281,6 @@ export function StreamProvider({ children }: { children: ReactNode }) {
 
       await Promise.all(
         slugs.map(async (slug) => {
-          // Reuse already-loaded columns when possible
           const existing = columnsRef.current.find((c) => c.slug === slug);
           if (existing) {
             loaded.push({ requestSlug: slug, column: existing });
@@ -266,11 +320,15 @@ export function StreamProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Sync hash when columns change (after hydrate)
   useEffect(() => {
     if (!state.hydrated) return;
     writeHashSlugs(state.columns.map((c) => c.slug));
   }, [state.columns, state.hydrated]);
+
+  useEffect(() => {
+    document.documentElement.dataset.density = state.density;
+    localStorage.setItem(DENSITY_KEY, state.density);
+  }, [state.density]);
 
   const openAddPanel = useCallback(() => dispatch({ type: 'OPEN_ADD' }), []);
   const closeAddPanel = useCallback(() => dispatch({ type: 'CLOSE_ADD' }), []);
@@ -278,20 +336,54 @@ export function StreamProvider({ children }: { children: ReactNode }) {
     () => dispatch({ type: 'SET_ERROR', error: null }),
     [],
   );
+  const clearToast = useCallback(
+    () => dispatch({ type: 'SET_TOAST', toast: null }),
+    [],
+  );
+
+  const setDensity = useCallback((density: LayoutDensity) => {
+    dispatch({ type: 'SET_DENSITY', density });
+  }, []);
+
+  const loadMixHash = useCallback((hash: string) => {
+    const clean = hash.replace(/^#/, '');
+    if (!clean) {
+      window.history.pushState(null, '', window.location.pathname + window.location.search);
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+      return;
+    }
+    window.location.hash = clean;
+  }, []);
+
+  const copyMixLink = useCallback(async () => {
+    const url = window.location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('Mix link copied');
+    } catch {
+      showToast('Could not copy link');
+    }
+  }, [showToast]);
+
+  const jumpToColumn = useCallback((slug: string) => {
+    const el = document.querySelector(`[data-channel-slug="${slug}"]`);
+    el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }, []);
 
   const addChannelBySlug = useCallback(async (raw: string) => {
     const slug = raw.trim().replace(/^\/+|\/+$/g, '');
     if (!slug) return;
     if (columnsRef.current.some((c) => c.slug === slug)) {
       dispatch({ type: 'CLOSE_ADD' });
+      dispatch({ type: 'SET_TOAST', toast: 'Already in this mix' });
       return;
     }
-    dispatch({ type: 'SET_LOADING', loading: true });
+    dispatch({ type: 'SET_LOADING', loading: true, label: `Loading ${slug}…` });
     try {
       const channel = await fetchChannel(slug);
       dispatch({
         type: 'ADD_COLUMN',
-        column: columnFromChannel(channel, channel.slug || slug),
+        column: columnFromChannel(channel, slug),
       });
     } catch {
       dispatch({
@@ -302,13 +394,18 @@ export function StreamProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addChannelFromSearch = useCallback(async (slugOrId: string) => {
-    dispatch({ type: 'SET_LOADING', loading: true });
+    dispatch({
+      type: 'SET_LOADING',
+      loading: true,
+      label: 'Adding channel…',
+    });
     try {
       const channel = await fetchChannel(slugOrId);
       const slug = channel.slug || slugOrId;
       if (columnsRef.current.some((c) => c.slug === slug)) {
         dispatch({ type: 'SEARCH_CLOSE' });
         dispatch({ type: 'SET_LOADING', loading: false });
+        dispatch({ type: 'SET_TOAST', toast: 'Already in this mix' });
         return;
       }
       dispatch({
@@ -330,6 +427,8 @@ export function StreamProvider({ children }: { children: ReactNode }) {
 
   const shuffleColumn = useCallback((slug: string) => {
     dispatch({ type: 'SHUFFLE_COLUMN', slug });
+    const el = document.querySelector(`[data-channel-slug="${slug}"]`);
+    el?.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   const reorderColumns = useCallback((slugs: string[]) => {
@@ -350,6 +449,15 @@ export function StreamProvider({ children }: { children: ReactNode }) {
 
   const closeSearch = useCallback(() => dispatch({ type: 'SEARCH_CLOSE' }), []);
 
+  // Mirror toast from reducer add/remove via effect when state.toast changes from actions
+  useEffect(() => {
+    if (!state.toast) return;
+    if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => {
+      dispatch({ type: 'SET_TOAST', toast: null });
+    }, 2400);
+  }, [state.toast]);
+
   const value = useMemo(
     () => ({
       state,
@@ -363,6 +471,11 @@ export function StreamProvider({ children }: { children: ReactNode }) {
       runSearch,
       closeSearch,
       clearError,
+      clearToast,
+      setDensity,
+      loadMixHash,
+      copyMixLink,
+      jumpToColumn,
     }),
     [
       state,
@@ -376,6 +489,11 @@ export function StreamProvider({ children }: { children: ReactNode }) {
       runSearch,
       closeSearch,
       clearError,
+      clearToast,
+      setDensity,
+      loadMixHash,
+      copyMixLink,
+      jumpToColumn,
     ],
   );
 

@@ -13,6 +13,7 @@ import {
 } from '@dnd-kit/sortable';
 import { useStreams } from '../state/StreamContext';
 import { StreamColumnView } from './StreamColumn';
+import { EmptyHero } from './EmptyHero';
 
 export function StreamBoard() {
   const { state, reorderColumns } = useStreams();
@@ -21,11 +22,11 @@ export function StreamBoard() {
   );
 
   if (state.hydrated && state.columns.length === 0 && !state.loading) {
-    return (
-      <div className="stream-board stream-board--empty">
-        Add a channel to start a mix. Your mix is saved in the URL hash.
-      </div>
-    );
+    return <EmptyHero />;
+  }
+
+  if (!state.hydrated && state.columns.length === 0) {
+    return null;
   }
 
   const slugs = state.columns.map((c) => c.slug);
@@ -47,8 +48,12 @@ export function StreamBoard() {
     >
       <SortableContext items={slugs} strategy={horizontalListSortingStrategy}>
         <div className="stream-board" id="streamContainer">
-          {state.columns.map((column) => (
-            <StreamColumnView key={column.slug} column={column} />
+          {state.columns.map((column, index) => (
+            <StreamColumnView
+              key={column.slug}
+              column={column}
+              index={index}
+            />
           ))}
         </div>
       </SortableContext>

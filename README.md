@@ -1,27 +1,24 @@
 # arena
 
-Modern Are.na channel mixer — consolidated from `arena-boards`, `relational`, and the React rebuilds.
+Modern Are.na channel mixer.
 
 ## Run
 
 ```bash
-cd arena
 npm install
 npm run dev
 ```
 
 ## Features
 
-- Load channels by slug (HTTPS Are.na API)
-- Shareable mixes via URL hash (`#slug1&slug2`)
-- Search channels with pagination
-- Multi-column board with drag-to-reorder
-- Remove / shuffle columns
-- Related channels (from connections)
-- Block types: Image, Text, Media, Link, Attachment
-- Captions with optional source URLs
-- Visual language from the relational Sass system
+- Multi-column Are.na board with shareable URL hash mixes
+- Add by slug or search (paginated) with preview enrichment
+- Image / Text / Media / Link / Attachment rendering
+- Dense / Focus density toggle (persisted)
+- Drag-reorder columns, shuffle, remove
+- Related channel chips, mix slug bar, copy link
+- Keyboard: `A` add · `Esc` close · `D` density · `⌘⇧C` copy mix
 
-## Legacy folders
+## Legacy
 
-`arena-boards`, `relational`, `relational-react`, and `reactional` are historical reference only. Iterate on this app.
+Historical ports live in the parent `arena-boards-group` folder for reference only.

@@ -7,6 +7,8 @@ export type BlockClass =
   | 'Channel'
   | string;
 
+export type LayoutDensity = 'dense' | 'focus';
+
 export interface ArenaImageSizes {
   display?: { url: string };
   thumb?: { url: string };
@@ -18,6 +20,7 @@ export interface ArenaUser {
   id: number;
   slug: string;
   username: string;
+  avatar_image?: { thumb?: string; display?: string };
 }
 
 export interface ArenaSource {
@@ -45,13 +48,12 @@ export interface ArenaChannelSummary {
   slug: string;
   length: number;
   user: ArenaUser;
-  contents?: ArenaBlock[];
+  contents?: ArenaBlock[] | null;
 }
 
 export interface ArenaChannel extends ArenaChannelSummary {
   follower_count?: number;
   contents: ArenaBlock[];
-  /** Populated when connections are merged in */
   channels?: ArenaChannelSummary[];
 }
 
@@ -67,6 +69,19 @@ export interface ArenaSearchResponse {
 export interface StreamColumn {
   slug: string;
   channel: ArenaChannel;
-  /** Local order of block ids for shuffle */
   blockOrder: number[];
 }
+
+/** Curated starter mixes for empty state */
+export const EXAMPLE_MIXES = [
+  {
+    label: 'False Science',
+    hash: 'false-science',
+    blurb: 'A link-heavy research rabbit hole',
+  },
+  {
+    label: 'Influences duo',
+    hash: 'false-science&arena-influences',
+    blurb: 'Two channels side by side',
+  },
+] as const;
