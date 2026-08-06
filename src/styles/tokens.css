@@ -1,0 +1,132 @@
+:root {
+  --color-dark: rgb(34, 19, 81);
+  --color-light: rgb(230, 230, 230);
+  --color-lightest: rgb(255, 255, 255);
+  --color-accent: #221351;
+  --color-link-hover: #1a4dff;
+
+  --font-sans: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --size-sm: 10px;
+  --size-md: 18px;
+  --size-lg: 24px;
+
+  --pad-sm: 5px;
+  --pad-md: 10px;
+  --pad-lg: 20px;
+
+  --ease: cubic-bezier(0.77, 0, 0.175, 1);
+  --z-header: 900;
+  --z-overlay: 950;
+  --z-loader: 1000;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
+  color: var(--color-dark);
+  font-family: var(--font-sans);
+  font-size: var(--size-sm);
+  background: var(--color-lightest);
+}
+
+body.no-scroll {
+  overflow: hidden;
+}
+
+a {
+  color: var(--color-dark);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--color-link-hover);
+}
+
+p {
+  font-size: var(--size-md);
+  margin: 0;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+.btn {
+  border-radius: var(--pad-sm);
+  border: 1px solid var(--color-dark);
+  font-size: var(--size-sm);
+  font-weight: 400;
+  padding: var(--pad-md);
+  background: var(--color-light);
+  color: var(--color-dark);
+  cursor: pointer;
+  transition: background 120ms var(--ease), color 120ms var(--ease),
+    border-color 120ms var(--ease);
+}
+
+.btn:hover,
+.btn:focus-visible {
+  background: var(--color-dark);
+  border-color: var(--color-light);
+  color: var(--color-light);
+  outline: none;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.field {
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: var(--pad-sm);
+  border: 1px solid var(--color-dark);
+  font-size: var(--size-sm);
+  padding: var(--pad-md);
+  background: var(--color-light);
+  color: var(--color-dark);
+  text-align: center;
+  width: min(360px, 80vw);
+}
+
+.field:focus {
+  outline: none;
+  background: var(--color-dark);
+  border-color: var(--color-light);
+  color: var(--color-light);
+}
+
+.field::placeholder {
+  color: var(--color-dark);
+}
+
+.field:focus::placeholder {
+  color: var(--color-light);
+}
+
+@keyframes spin-load {
+  0% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
