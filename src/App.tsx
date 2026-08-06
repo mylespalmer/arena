@@ -3,6 +3,7 @@ import { Header } from './components/Header';
 import { Loader, Toast } from './components/Loader';
 import { AddPanel } from './components/AddPanel';
 import { SearchPanel } from './components/SearchPanel';
+import { BlockDetail } from './components/BlockDetail';
 import { StreamBoard } from './components/StreamBoard';
 import { useStreams } from './state/StreamContext';
 import './styles/app.css';
@@ -26,6 +27,7 @@ function KeyboardShortcuts() {
     openAddPanel,
     closeAddPanel,
     closeSearch,
+    closeBlock,
     setDensity,
     copyMixLink,
     saveCurrentMix,
@@ -41,6 +43,10 @@ function KeyboardShortcuts() {
           target.isContentEditable);
 
       if (e.key === 'Escape') {
+        if (state.selectedBlock) {
+          closeBlock();
+          return;
+        }
         if (state.search.open) {
           closeSearch();
           return;
@@ -77,10 +83,12 @@ function KeyboardShortcuts() {
   }, [
     state.search.open,
     state.addPanelOpen,
+    state.selectedBlock,
     state.density,
     openAddPanel,
     closeAddPanel,
     closeSearch,
+    closeBlock,
     setDensity,
     copyMixLink,
     saveCurrentMix,
@@ -97,6 +105,7 @@ export default function App() {
       <StreamBoard />
       <AddPanel />
       <SearchPanel />
+      <BlockDetail />
       <Loader />
       <Toast />
       <KeyboardShortcuts />

@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { fetchChannel, searchChannels } from '../api/arena';
 import type {
+  ArenaBlock,
   ArenaSearchResponse,
   LayoutDensity,
   SavedMix,
@@ -81,6 +82,7 @@ interface State {
   addPanelOpen: boolean;
   density: LayoutDensity;
   savedMixes: SavedMix[];
+  selectedBlock: ArenaBlock | null;
   search: {
     open: boolean;
     term: string;
@@ -106,7 +108,9 @@ type Action =
   | { type: 'SEARCH_SUCCESS'; result: ArenaSearchResponse }
   | { type: 'SEARCH_CLOSE' }
   | { type: 'SET_DENSITY'; density: LayoutDensity }
-  | { type: 'SET_SAVED_MIXES'; mixes: SavedMix[] };
+  | { type: 'SET_SAVED_MIXES'; mixes: SavedMix[] }
+  | { type: 'OPEN_BLOCK'; block: ArenaBlock }
+  | { type: 'CLOSE_BLOCK' };
 
 const initialState: State = {
   columns: [],
@@ -117,6 +121,7 @@ const initialState: State = {
   addPanelOpen: false,
   density: readDensity(),
   savedMixes: readSavedMixes(),
+  selectedBlock: null,
   search: { open: false, term: '', page: 1, result: null },
   hydrated: false,
 };
@@ -230,6 +235,14 @@ function reducer(state: State, action: Action): State {
       return { ...state, density: action.density };
     case 'SET_SAVED_MIXES':
       return { ...state, savedMixes: action.mixes };
+    case 'OPEN_BLOCK':
+      return {
+        ...state,
+        selectedBlock: action.block,
+        addPanelOpen: false,
+      };
+    case 'CLOSE_BLOCK':
+      return { ...state, selectedBlock: null };
     default:
       return state;
   }
@@ -253,6 +266,8 @@ interface StreamContextValue {
   copyMixLink: () => Promise<void>;
   saveCurrentMix: () => void;
   deleteSavedMix: (id: string) => void;
+  openBlock: (block: ArenaBlock) => void;
+  closeBlock: () => void;
   jumpToColumn: (slug: string) => void;
 }
 
@@ -426,6 +441,14 @@ export function StreamProvider({ children }: { children: ReactNode }) {
     [showToast],
   );
 
+  const openBlock = useCallback((block: ArenaBlock) => {
+    dispatch({ type: 'OPEN_BLOCK', block });
+  }, []);
+
+  const closeBlock = useCallback(() => {
+    dispatch({ type: 'CLOSE_BLOCK' });
+  }, []);
+
   const jumpToColumn = useCallback((slug: string) => {
     const el = document.querySelector(`[data-channel-slug="${slug}"]`);
     el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
@@ -538,6 +561,8 @@ export function StreamProvider({ children }: { children: ReactNode }) {
       copyMixLink,
       saveCurrentMix,
       deleteSavedMix,
+      openBlock,
+      closeBlock,
       jumpToColumn,
     }),
     [
@@ -558,6 +583,8 @@ export function StreamProvider({ children }: { children: ReactNode }) {
       copyMixLink,
       saveCurrentMix,
       deleteSavedMix,
+      openBlock,
+      closeBlock,
       jumpToColumn,
     ],
   );

@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import type { ReactNode } from 'react';
 import type { ArenaBlock } from '../types/arena';
+import { useStreams } from '../state/StreamContext';
 
 function Caption({ block }: { block: ArenaBlock }) {
   const title = block.title?.trim();
@@ -9,7 +10,13 @@ function Caption({ block }: { block: ArenaBlock }) {
     <div className="block__caption">
       {title ? <div>{title}</div> : null}
       {source ? (
-        <a className="block__link-url" href={source} target="_blank" rel="noreferrer">
+        <a
+          className="block__link-url"
+          href={source}
+          target="_blank"
+          rel="noreferrer"
+          onClick={(e) => e.stopPropagation()}
+        >
           {source}
         </a>
       ) : null}
@@ -17,184 +24,124 @@ function Caption({ block }: { block: ArenaBlock }) {
   );
 }
 
-function TypeBadge({ label }: { label: string }) {
-  return <div className="block__type">{label}</div>;
-}
-
 export function BlockView({ block }: { block: ArenaBlock }) {
-  const [expanded, setExpanded] = useState(false);
+  const { openBlock } = useStreams();
   const klass = block.class;
-  const embedHtml = block.embed?.html || null;
   const imageSrc =
     block.image?.display?.url ||
     block.image?.large?.url ||
     block.image?.original?.url ||
     block.image?.thumb?.url;
 
+  const open = () => openBlock(block);
+
+  const shell = (inner: ReactNode) => (
+    <div
+      className="block"
+      id={String(block.id)}
+      role="button"
+      tabIndex={0}
+      onClick={open}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          open();
+        }
+      }}
+    >
+      <div className="block__inner">{inner}</div>
+    </div>
+  );
+
   if (klass === 'Image') {
-    return (
-      <div className="block" id={String(block.id)}>
-        <div className="block__inner">
-          <TypeBadge label="Image" />
-          {imageSrc ? (
-            <img src={imageSrc} alt={block.title || ''} loading="lazy" />
-          ) : (
-            <div>Image</div>
-          )}
-          <Caption block={block} />
-        </div>
-      </div>
+    return shell(
+      <>
+        {imageSrc ? (
+          <img src={imageSrc} alt={block.title || ''} loading="lazy" />
+        ) : (
+          <div>Image</div>
+        )}
+        <Caption block={block} />
+      </>,
     );
   }
 
   if (klass === 'Text') {
-    return (
-      <div className="block" id={String(block.id)}>
-        <div className="block__inner">
-          <TypeBadge label="Text" />
-          <div
-            className="block__text"
-            dangerouslySetInnerHTML={{
-              __html: block.content_html || block.content || '',
-            }}
-          />
-          <Caption block={block} />
-        </div>
-      </div>
+    return shell(
+      <>
+        <div
+          className="block__text"
+          dangerouslySetInnerHTML={{
+            __html: block.content_html || block.content || '',
+          }}
+        />
+        <Caption block={block} />
+      </>,
     );
   }
 
-  if (klass === 'Media') {
-    return (
-      <div className="block" id={String(block.id)}>
-        <div className="block__inner">
-          <TypeBadge label="Media" />
-          {expanded && embedHtml ? (
-            <div
-              className="block__embed"
-              dangerouslySetInnerHTML={{ __html: embedHtml }}
-            />
-          ) : (
-            <>
-              {imageSrc ? (
-                <img src={imageSrc} alt={block.title || ''} loading="lazy" />
-              ) : null}
-              <div className="block__link-body" style={{ width: '100%', textAlign: 'left' }}>
-                <strong>{block.title || 'Media'}</strong>
-                {block.source?.url ? (
-                  <a
-                    className="block__link-url"
-                    href={block.source.url}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {block.source.url}
-                  </a>
-                ) : null}
-              </div>
-              {embedHtml ? (
-                <button
-                  type="button"
-                  className="btn block__expand"
-                  onClick={() => setExpanded(true)}
-                >
-                  Expand embed
-                </button>
-              ) : null}
-            </>
-          )}
-          <Caption block={block} />
-        </div>
-      </div>
-    );
-  }
-
-  if (klass === 'Link') {
+  if (klass === 'Media' || klass === 'Link') {
     const href = block.source?.url || block.embed?.url || undefined;
     const thumb = block.image?.display?.url || block.image?.thumb?.url;
-    return (
-      <div className="block" id={String(block.id)}>
-        <div className="block__inner">
-          <TypeBadge label="Link" />
-          {expanded && embedHtml ? (
-            <div
-              className="block__embed"
-              dangerouslySetInnerHTML={{ __html: embedHtml }}
-            />
-          ) : (
-            <div
-              className={`block__link-card${thumb ? '' : ' block__link-card--no-thumb'}`}
-            >
-              {thumb ? <img src={thumb} alt="" loading="lazy" /> : null}
-              <div className="block__link-body">
-                <strong>{block.title || 'Untitled link'}</strong>
-                {href ? (
-                  <a
-                    className="block__link-url"
-                    href={href}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {href}
-                  </a>
-                ) : null}
-                {embedHtml ? (
-                  <button
-                    type="button"
-                    className="btn block__expand"
-                    onClick={() => setExpanded(true)}
-                  >
-                    Expand preview
-                  </button>
-                ) : null}
-              </div>
-            </div>
-          )}
-          <Caption block={block} />
+    return shell(
+      <>
+        <div
+          className={`block__link-card${thumb ? '' : ' block__link-card--no-thumb'}`}
+        >
+          {thumb ? <img src={thumb} alt="" loading="lazy" /> : null}
+          <div className="block__link-body">
+            <strong>{block.title || klass}</strong>
+            {href ? (
+              <a
+                className="block__link-url"
+                href={href}
+                target="_blank"
+                rel="noreferrer"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {href}
+              </a>
+            ) : null}
+          </div>
         </div>
-      </div>
+        <Caption block={block} />
+      </>,
     );
   }
 
   if (klass === 'Attachment') {
     const file = block.attachment?.url || block.source?.url;
     const name = block.attachment?.file_name || block.title || 'Attachment';
-    return (
-      <div className="block" id={String(block.id)}>
-        <div className="block__inner">
-          <TypeBadge label="Attachment" />
-          <div className="block__attachment">
-            <div>{name}</div>
-            {file ? (
-              <a href={file} target="_blank" rel="noreferrer">
-                Open file
-              </a>
-            ) : null}
-          </div>
-          <Caption block={block} />
+    return shell(
+      <>
+        <div className="block__attachment">
+          <div>{name}</div>
+          {file ? (
+            <a
+              href={file}
+              target="_blank"
+              rel="noreferrer"
+              onClick={(e) => e.stopPropagation()}
+            >
+              Open file
+            </a>
+          ) : null}
         </div>
-      </div>
+        <Caption block={block} />
+      </>,
     );
   }
 
   if (imageSrc) {
-    return (
-      <div className="block" id={String(block.id)}>
-        <div className="block__inner">
-          <TypeBadge label={String(klass || 'Block')} />
-          <img src={imageSrc} alt={block.title || ''} loading="lazy" />
-          <Caption block={block} />
-        </div>
-      </div>
+    return shell(
+      <>
+        <img src={imageSrc} alt={block.title || ''} loading="lazy" />
+        <Caption block={block} />
+      </>,
     );
   }
 
-  return (
-    <div className="block" id={String(block.id)}>
-      <div className="block__inner">
-        <TypeBadge label={String(klass || 'Block')} />
-        <div className="block__attachment">{block.title || klass || 'Block'}</div>
-      </div>
-    </div>
+  return shell(
+    <div className="block__attachment">{block.title || klass || 'Block'}</div>,
   );
 }

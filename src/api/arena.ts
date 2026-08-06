@@ -85,3 +85,28 @@ export async function searchChannels(
     length: data.length ?? data.channels?.length ?? 0,
   };
 }
+
+export async function fetchBlock(id: number | string) {
+  return getJson<import('../types/arena').ArenaBlock>(
+    `${API}/blocks/${encodeURIComponent(String(id))}`,
+  );
+}
+
+/** Channels this block appears in */
+export async function fetchBlockChannels(
+  id: number | string,
+  page = 1,
+  per = 24,
+): Promise<{ channels: ArenaChannelSummary[]; total_pages?: number }> {
+  const data = await getJson<{
+    channels?: ArenaChannelSummary[];
+    contents?: ArenaChannelSummary[];
+    total_pages?: number;
+  }>(
+    `${API}/blocks/${encodeURIComponent(String(id))}/channels?page=${page}&per=${per}`,
+  );
+  return {
+    channels: data.channels ?? data.contents ?? [],
+    total_pages: data.total_pages,
+  };
+}
