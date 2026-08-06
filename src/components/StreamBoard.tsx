@@ -48,12 +48,8 @@ export function StreamBoard() {
     >
       <SortableContext items={slugs} strategy={horizontalListSortingStrategy}>
         <div className="stream-board" id="streamContainer">
-          {state.columns.map((column, index) => (
-            <StreamColumnView
-              key={column.slug}
-              column={column}
-              index={index}
-            />
+          {state.columns.map((column) => (
+            <StreamColumnView key={column.slug} column={column} />
           ))}
         </div>
       </SortableContext>

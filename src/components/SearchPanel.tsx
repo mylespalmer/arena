@@ -53,7 +53,7 @@ export function SearchPanel() {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- enrich when result page changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search.open, search.result?.current_page, search.result?.term]);
 
   if (!search.open || !search.result) return null;
@@ -64,48 +64,40 @@ export function SearchPanel() {
   return (
     <div className="search-panel" role="dialog" aria-modal="true" aria-label="Search">
       <div className="search-panel__bar">
-        <div>
-          <div className="search-panel__title">{result.term}</div>
-          <div className="search-panel__meta">
-            Page {page} of {totalPages.toLocaleString()}
-          </div>
-        </div>
-        <div className="search-panel__pager">
-          <button type="button" className="btn" onClick={closeSearch}>
-            Stop Searching <span className="kbd-hint">Esc</span>
-          </button>
-          <button
-            type="button"
-            className="btn"
-            disabled={page <= 1}
-            onClick={() => void runSearch(result.term, page - 1)}
-          >
-            Previous
-          </button>
-          <button
-            type="button"
-            className="btn"
-            disabled={page >= totalPages}
-            onClick={() => void runSearch(result.term, page + 1)}
-          >
-            Next
-          </button>
-        </div>
+        <button type="button" className="quiet" onClick={closeSearch}>
+          Stop Searching
+        </button>
+        <span>{result.term}</span>
+        <span className="search-panel__meta">
+          {page} of {totalPages.toLocaleString()}
+        </span>
+        <button
+          type="button"
+          className="quiet"
+          disabled={page <= 1}
+          onClick={() => void runSearch(result.term, page - 1)}
+        >
+          Previous
+        </button>
+        <button
+          type="button"
+          className="quiet"
+          disabled={page >= totalPages}
+          onClick={() => void runSearch(result.term, page + 1)}
+        >
+          Next
+        </button>
       </div>
 
       <div className="search-results">
-        {channels.map((channel, i) => {
+        {channels.map((channel) => {
           const data = enriched[channel.id] ?? channel;
           const thumbs = (data.previewContents ?? data.contents ?? []).slice(0, 8);
           return (
-            <div
-              className="search-item"
-              key={channel.id}
-              style={{ animationDelay: `${Math.min(i, 12) * 30}ms` }}
-            >
+            <div className="search-item" key={channel.id}>
               <button
                 type="button"
-                className="btn btn--solid"
+                className="quiet"
                 onClick={() =>
                   void addChannelFromSearch(channel.slug || String(channel.id))
                 }
@@ -145,20 +137,15 @@ export function SearchPanel() {
                       </div>
                     ))}
               </div>
-              <div className="search-item__meta">
-                <div className="search-item__title">
-                  <a
-                    href={`https://www.are.na/${channel.user?.slug}/${channel.slug}`}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {channel.title}
-                  </a>
-                </div>
-                <div className="search-item__sub">
-                  {channel.length.toLocaleString()} blocks
-                  {channel.user?.username ? ` · ${channel.user.username}` : ''}
-                </div>
+              <div className="search-item__title">
+                <a
+                  href={`https://www.are.na/${channel.user?.slug}/${channel.slug}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {channel.title} ({channel.length})
+                </a>
+                {channel.user?.username ? ` by ${channel.user.username}` : ''}
               </div>
             </div>
           );

@@ -2,7 +2,14 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useStreams } from '../state/StreamContext';
 
 export function AddPanel() {
-  const { state, closeAddPanel, addChannelBySlug, runSearch } = useStreams();
+  const {
+    state,
+    closeAddPanel,
+    addChannelBySlug,
+    runSearch,
+    loadMixHash,
+    deleteSavedMix,
+  } = useStreams();
   const [slug, setSlug] = useState('');
   const [term, setTerm] = useState('');
   const slugRef = useRef<HTMLInputElement>(null);
@@ -39,55 +46,72 @@ export function AddPanel() {
         if (e.target === e.currentTarget) closeAddPanel();
       }}
     >
-      <button type="button" className="btn overlay__close" onClick={closeAddPanel}>
-        Close <span className="kbd-hint">Esc</span>
+      <button type="button" className="quiet overlay__close" onClick={closeAddPanel}>
+        Close
       </button>
       <div className="overlay__content">
         <div className="overlay__section">
           <p className="overlay__help">
-            Know the slug? Drop it in and we&apos;ll pin the channel to your mix.
+            If you know the channel you want, enter its exact slug, e.g: bee-butts,
+            false-science, grafik-b9qlfxgc-vy
           </p>
           <div className="overlay__actions">
             <input
               ref={slugRef}
               className="field"
               type="text"
-              placeholder="channel-slug"
+              placeholder="Enter Channel Slug"
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
               onKeyDown={onSlugKey}
               spellCheck={false}
             />
-            <button
-              type="button"
-              className="btn btn--solid"
-              onClick={() => void addChannelBySlug(slug)}
-            >
-              Add by slug
-            </button>
-            <div className="overlay__hint">e.g. false-science, bee-butts</div>
           </div>
         </div>
         <div className="overlay__section">
-          <p className="overlay__help">Or search Are.na and pick from results.</p>
+          <p className="overlay__help">
+            Alternatively, search for a keyword and see all associated channels
+          </p>
           <div className="overlay__actions">
             <input
               className="field"
               type="text"
-              placeholder="search term"
+              placeholder="Enter Search Term"
               value={term}
               onChange={(e) => setTerm(e.target.value)}
               onKeyDown={onSearchKey}
             />
-            <button
-              type="button"
-              className="btn"
-              onClick={() => void runSearch(term, 1)}
-            >
-              Search channels
-            </button>
           </div>
         </div>
+
+        {state.savedMixes.length > 0 ? (
+          <div className="overlay__saved">
+            <div className="overlay__saved-title">Saved on this browser</div>
+            <div className="overlay__saved-list">
+              {state.savedMixes.map((mix) => (
+                <div className="overlay__saved-row" key={mix.id}>
+                  <button
+                    type="button"
+                    className="quiet"
+                    onClick={() => {
+                      closeAddPanel();
+                      loadMixHash(mix.hash);
+                    }}
+                  >
+                    {mix.name}
+                  </button>
+                  <button
+                    type="button"
+                    className="quiet"
+                    onClick={() => deleteSavedMix(mix.id)}
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
       </div>
     </div>
   );

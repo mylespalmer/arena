@@ -28,6 +28,7 @@ function KeyboardShortcuts() {
     closeSearch,
     setDensity,
     copyMixLink,
+    saveCurrentMix,
   } = useStreams();
 
   useEffect(() => {
@@ -59,6 +60,12 @@ function KeyboardShortcuts() {
       if (e.key === 'd' || e.key === 'D') {
         setDensity(state.density === 'dense' ? 'focus' : 'dense');
       }
+      if (e.key === 's' || e.key === 'S') {
+        if (!e.metaKey && !e.ctrlKey) {
+          e.preventDefault();
+          saveCurrentMix();
+        }
+      }
       if ((e.key === 'c' || e.key === 'C') && (e.metaKey || e.ctrlKey) && e.shiftKey) {
         e.preventDefault();
         void copyMixLink();
@@ -76,19 +83,16 @@ function KeyboardShortcuts() {
     closeSearch,
     setDensity,
     copyMixLink,
+    saveCurrentMix,
   ]);
 
   return null;
 }
 
 export default function App() {
-  const { state } = useStreams();
-  const empty =
-    state.hydrated && state.columns.length === 0 && !state.loading;
-
   return (
-    <div className={`app${empty ? ' app--empty' : ''}`}>
-      {!empty ? <Header /> : null}
+    <div className="app">
+      <Header />
       <ErrorBanner />
       <StreamBoard />
       <AddPanel />

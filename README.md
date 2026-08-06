@@ -11,14 +11,15 @@ npm run dev
 
 ## Features
 
-- Multi-column Are.na board with shareable URL hash mixes
+- Multi-column Are.na board; columns share the viewport width
+- Shareable mixes via URL hash (primary save)
+- Optional named mixes saved in this browser
 - Add by slug or search (paginated) with preview enrichment
 - Image / Text / Media / Link / Attachment rendering
-- Dense / Focus density toggle (persisted)
-- Drag-reorder columns, shuffle, remove
-- Related channel chips, mix slug bar, copy link
-- Keyboard: `A` add · `Esc` close · `D` density · `⌘⇧C` copy mix
+- Dense / Focus density (`D`), shuffle, drag-reorder, related channels
+- Keyboard: `A` add · `Esc` close · `D` density · `S` save · `⌘⇧C` copy mix
 
-## Legacy
+## Design spirit
 
-Historical ports live in the parent `arena-boards-group` folder for reference only.
+Intentionally quiet UI — small Helvetica type, minimal chrome, channels first.
+Visual language aligned with the original arena-boards / relational work.

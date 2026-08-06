@@ -72,16 +72,17 @@ export interface StreamColumn {
   blockOrder: number[];
 }
 
-/** Curated starter mixes for empty state */
+export interface SavedMix {
+  id: string;
+  name: string;
+  hash: string;
+  savedAt: number;
+}
+
+/** Quiet starter links for empty state */
 export const EXAMPLE_MIXES = [
-  {
-    label: 'False Science',
-    hash: 'false-science',
-    blurb: 'A link-heavy research rabbit hole',
-  },
-  {
-    label: 'Influences duo',
-    hash: 'false-science&arena-influences',
-    blurb: 'Two channels side by side',
-  },
+  { label: 'false-science', hash: 'false-science' },
+  { label: 'arena-influences', hash: 'arena-influences' },
 ] as const;
+
+export const SAVED_MIXES_KEY = 'arena-saved-mixes';

@@ -2,48 +2,25 @@ import { EXAMPLE_MIXES } from '../types/arena';
 import { useStreams } from '../state/StreamContext';
 
 export function EmptyHero() {
-  const { openAddPanel, loadMixHash } = useStreams();
+  const { loadMixHash } = useStreams();
 
   return (
-    <div className="empty-hero">
-      <div className="empty-hero__nav">
-        <div className="brand">arena</div>
-        <button type="button" className="btn btn--solid" onClick={openAddPanel}>
-          Add Channel <span className="kbd-hint">A</span>
-        </button>
-      </div>
-      <div className="empty-hero__stage">
-        <h1 className="empty-hero__brand">arena</h1>
-        <p className="empty-hero__lede">
-          Mix Are.na channels into a shareable multi-column board. Your mix lives
-          in the URL.
-        </p>
-        <div className="empty-hero__actions">
-          <button type="button" className="btn btn--solid" onClick={openAddPanel}>
-            Start a mix
-          </button>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => loadMixHash(EXAMPLE_MIXES[0].hash)}
-          >
-            Open example
-          </button>
-        </div>
-        <div className="empty-hero__examples">
+    <div className="empty">
+      <div className="empty__hint">
+        <p>Add a channel to start a mix.</p>
+        <p>The URL hash is your shareable save — optional named saves live on this browser.</p>
+        <div className="empty__links">
           {EXAMPLE_MIXES.map((mix) => (
             <button
               key={mix.hash}
               type="button"
-              className="example-card"
+              className="quiet"
               onClick={() => loadMixHash(mix.hash)}
             >
-              <strong>{mix.label}</strong>
-              <span>{mix.blurb}</span>
+              {mix.label}
             </button>
           ))}
         </div>
-        <div className="empty-hero__feet">Are.na · HTTPS · shareable hash mixes</div>
       </div>
     </div>
   );

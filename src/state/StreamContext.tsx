@@ -12,10 +12,27 @@ import { fetchChannel, searchChannels } from '../api/arena';
 import type {
   ArenaSearchResponse,
   LayoutDensity,
+  SavedMix,
   StreamColumn,
 } from '../types/arena';
+import { SAVED_MIXES_KEY } from '../types/arena';
 
 const DENSITY_KEY = 'arena-layout-density';
+
+function readSavedMixes(): SavedMix[] {
+  try {
+    const raw = localStorage.getItem(SAVED_MIXES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as SavedMix[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeSavedMixes(mixes: SavedMix[]) {
+  localStorage.setItem(SAVED_MIXES_KEY, JSON.stringify(mixes));
+}
 
 function readHashSlugs(): string[] {
   const hash = window.location.hash.replace(/^#/, '').trim();
@@ -63,6 +80,7 @@ interface State {
   toast: string | null;
   addPanelOpen: boolean;
   density: LayoutDensity;
+  savedMixes: SavedMix[];
   search: {
     open: boolean;
     term: string;
@@ -87,7 +105,8 @@ type Action =
   | { type: 'SEARCH_START'; term: string; page: number }
   | { type: 'SEARCH_SUCCESS'; result: ArenaSearchResponse }
   | { type: 'SEARCH_CLOSE' }
-  | { type: 'SET_DENSITY'; density: LayoutDensity };
+  | { type: 'SET_DENSITY'; density: LayoutDensity }
+  | { type: 'SET_SAVED_MIXES'; mixes: SavedMix[] };
 
 const initialState: State = {
   columns: [],
@@ -97,6 +116,7 @@ const initialState: State = {
   toast: null,
   addPanelOpen: false,
   density: readDensity(),
+  savedMixes: readSavedMixes(),
   search: { open: false, term: '', page: 1, result: null },
   hydrated: false,
 };
@@ -208,6 +228,8 @@ function reducer(state: State, action: Action): State {
       };
     case 'SET_DENSITY':
       return { ...state, density: action.density };
+    case 'SET_SAVED_MIXES':
+      return { ...state, savedMixes: action.mixes };
     default:
       return state;
   }
@@ -229,6 +251,8 @@ interface StreamContextValue {
   setDensity: (density: LayoutDensity) => void;
   loadMixHash: (hash: string) => void;
   copyMixLink: () => Promise<void>;
+  saveCurrentMix: () => void;
+  deleteSavedMix: (id: string) => void;
   jumpToColumn: (slug: string) => void;
 }
 
@@ -365,6 +389,43 @@ export function StreamProvider({ children }: { children: ReactNode }) {
     }
   }, [showToast]);
 
+  const saveCurrentMix = useCallback(() => {
+    const slugs = columnsRef.current.map((c) => c.slug);
+    if (!slugs.length) {
+      showToast('Nothing to save');
+      return;
+    }
+    const defaultName = columnsRef.current
+      .map((c) => c.channel.title || c.slug)
+      .slice(0, 3)
+      .join(' · ');
+    const name = window.prompt('Name this mix', defaultName);
+    if (!name || !name.trim()) return;
+    const hash = slugs.map(encodeURIComponent).join('&');
+    const next: SavedMix[] = [
+      {
+        id: `${Date.now()}`,
+        name: name.trim(),
+        hash,
+        savedAt: Date.now(),
+      },
+      ...readSavedMixes(),
+    ].slice(0, 40);
+    writeSavedMixes(next);
+    dispatch({ type: 'SET_SAVED_MIXES', mixes: next });
+    showToast('Mix saved on this browser');
+  }, [showToast]);
+
+  const deleteSavedMix = useCallback(
+    (id: string) => {
+      const next = readSavedMixes().filter((m) => m.id !== id);
+      writeSavedMixes(next);
+      dispatch({ type: 'SET_SAVED_MIXES', mixes: next });
+      showToast('Saved mix removed');
+    },
+    [showToast],
+  );
+
   const jumpToColumn = useCallback((slug: string) => {
     const el = document.querySelector(`[data-channel-slug="${slug}"]`);
     el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
@@ -475,6 +536,8 @@ export function StreamProvider({ children }: { children: ReactNode }) {
       setDensity,
       loadMixHash,
       copyMixLink,
+      saveCurrentMix,
+      deleteSavedMix,
       jumpToColumn,
     }),
     [
@@ -493,6 +556,8 @@ export function StreamProvider({ children }: { children: ReactNode }) {
       setDensity,
       loadMixHash,
       copyMixLink,
+      saveCurrentMix,
+      deleteSavedMix,
       jumpToColumn,
     ],
   );
