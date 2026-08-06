@@ -1,5 +1,9 @@
 # Arena — screen & component map
 
+**Visual gallery (use this):** [http://127.0.0.1:5173/?gallery=1](http://127.0.0.1:5173/?gallery=1)
+
+Also linked from the app header (“Gallery”) and empty state.
+
 Single-route app. States layer as overlays on one board surface.
 
 ## Screens / states

@@ -37,6 +37,9 @@ export function Header() {
       </button>
 
       <div className="header__side header__side--right">
+        <a className="quiet" href="/?gallery=1">
+          Gallery
+        </a>
         {hasColumns ? (
           <>
             <button type="button" className="quiet" onClick={saveCurrentMix}>

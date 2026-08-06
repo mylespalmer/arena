@@ -92,6 +92,8 @@ interface State {
   hydrated: boolean;
 }
 
+export type StreamState = State;
+
 type Action =
   | { type: 'HYDRATE_START' }
   | { type: 'HYDRATE_DONE'; columns: StreamColumn[]; error?: string }
@@ -273,11 +275,23 @@ interface StreamContextValue {
 
 const StreamContext = createContext<StreamContextValue | null>(null);
 
-export function StreamProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, initialState);
+export function StreamProvider({
+  children,
+  lab,
+}: {
+  children: ReactNode;
+  /** Seeded state for the component gallery — skips URL hydrate/sync */
+  lab?: Partial<State>;
+}) {
+  const [state, dispatch] = useReducer(reducer, {
+    ...initialState,
+    ...lab,
+    search: { ...initialState.search, ...lab?.search },
+  });
   const columnsRef = useRef(state.columns);
   columnsRef.current = state.columns;
   const toastTimer = useRef<number | null>(null);
+  const labMode = Boolean(lab);
 
   const showToast = useCallback((toast: string) => {
     dispatch({ type: 'SET_TOAST', toast });
@@ -288,6 +302,8 @@ export function StreamProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (labMode) return;
+
     let active = true;
     let seq = 0;
 
@@ -357,12 +373,12 @@ export function StreamProvider({ children }: { children: ReactNode }) {
       active = false;
       window.removeEventListener('hashchange', hydrateFromHash);
     };
-  }, []);
+  }, [labMode]);
 
   useEffect(() => {
-    if (!state.hydrated) return;
+    if (labMode || !state.hydrated) return;
     writeHashSlugs(state.columns.map((c) => c.slug));
-  }, [state.columns, state.hydrated]);
+  }, [state.columns, state.hydrated, labMode]);
 
   useEffect(() => {
     document.documentElement.dataset.density = state.density;

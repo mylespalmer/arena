@@ -1,0 +1,159 @@
+.lab {
+  min-height: 100vh;
+  background: #fafafa;
+  color: rgb(34, 19, 81);
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 10px;
+}
+
+.lab__top {
+  position: sticky;
+  top: 0;
+  z-index: 1200;
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom: 1px solid rgb(230, 230, 230);
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: baseline;
+}
+
+.lab__title {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-right: 8px;
+}
+
+.lab__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.lab__nav a {
+  color: rgb(34, 19, 81);
+  text-decoration: none;
+}
+
+.lab__nav a:hover {
+  color: blue;
+}
+
+.lab__back {
+  margin-left: auto;
+}
+
+.lab__body {
+  padding: 24px 16px 80px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.lab__intro {
+  margin-bottom: 28px;
+  max-width: 62ch;
+  line-height: 1.5;
+  opacity: 0.7;
+}
+
+.lab__section {
+  margin-bottom: 48px;
+  scroll-margin-top: 48px;
+}
+
+.lab__section h2 {
+  font-size: 10px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0 0 6px;
+}
+
+.lab__section p {
+  margin: 0 0 12px;
+  opacity: 0.55;
+  line-height: 1.4;
+}
+
+.lab-frame {
+  position: relative;
+  border: 1px solid rgb(230, 230, 230);
+  background: #fff;
+  overflow: hidden;
+  min-height: 220px;
+}
+
+.lab-frame--tall {
+  min-height: 520px;
+  height: 70vh;
+}
+
+.lab-frame--overlay {
+  min-height: 480px;
+  height: 70vh;
+}
+
+.lab-frame--overlay .overlay,
+.lab-frame--overlay .search-panel {
+  position: absolute;
+}
+
+.lab-frame--row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 16px;
+  border: 1px solid rgb(230, 230, 230);
+  background: #fff;
+}
+
+.lab-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 16px;
+  margin-bottom: 8px;
+}
+
+.lab-swatch i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgb(230, 230, 230);
+}
+
+.lab-block-rail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1px;
+  background: rgb(230, 230, 230);
+  border: 1px solid rgb(230, 230, 230);
+}
+
+.lab-block-rail .block {
+  min-height: 180px;
+  background: #fff;
+}
+
+.lab-frame--board {
+  min-height: 640px;
+  height: 80vh;
+}
+
+.lab-frame--board .header {
+  position: absolute;
+}
+
+.lab-frame--board .stream-board,
+.lab-frame--board .empty {
+  position: absolute;
+  inset: 40px 0 0;
+  min-height: 0;
+  height: auto;
+}
+
+.lab-frame--board .column {
+  min-height: 100%;
+}

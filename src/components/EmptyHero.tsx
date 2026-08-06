@@ -20,6 +20,9 @@ export function EmptyHero() {
               {mix.label}
             </button>
           ))}
+          <a className="quiet" href="/?gallery=1">
+            Open gallery
+          </a>
         </div>
       </div>
     </div>
