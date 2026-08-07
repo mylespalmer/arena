@@ -1,0 +1,104 @@
+/* StreamColumn — shares row width; content grows; document scrolls */
+.column {
+  flex: 1 1 0%;
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-lightest);
+  border-right: var(--border);
+}
+
+.column--dragging {
+  opacity: var(--drag-fade);
+  outline: var(--border-strong);
+  z-index: 5;
+}
+
+.column__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+}
+
+/* Pinned to viewport bottom while column is on screen; visible on column hover */
+.column__controls {
+  position: sticky;
+  top: calc(100vh - var(--column-controls-h));
+  z-index: 3;
+  text-align: center;
+  padding: var(--space-4) var(--space-2_5);
+  height: var(--column-controls-h);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  opacity: var(--reveal-hidden);
+  transition: var(--transition-opacity);
+  pointer-events: none;
+}
+
+.column:hover .column__controls,
+.column:focus-within .column__controls {
+  opacity: var(--reveal-shown);
+  pointer-events: auto;
+}
+
+.column__controls .quiet {
+  display: inline;
+  padding: 0 var(--space-1_5);
+}
+
+.column__header {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 2;
+  text-align: center;
+  padding: var(--space-5);
+}
+
+/* Hover meta overlays — never reserves height in the column */
+.column__info {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  margin-top: 0;
+  padding: 0 var(--space-5) var(--space-5);
+  opacity: var(--reveal-hidden);
+  transition: var(--transition-opacity);
+  text-align: center;
+  pointer-events: none;
+  max-height: min(50vh, 360px);
+  overflow-y: auto;
+  background: transparent;
+}
+
+.column__header:hover .column__info,
+.column__header:focus-within .column__info,
+.column__info:hover {
+  opacity: var(--reveal-shown);
+  pointer-events: auto;
+}
+
+.column__related {
+  margin-top: var(--space-5);
+  text-align: center;
+  display: block;
+}
+
+.column__related-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-2_5);
+}
+
+.column__empty {
+  padding: var(--space-14) var(--space-5);
+  text-align: center;
+}

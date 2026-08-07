@@ -1,0 +1,45 @@
+/* Loader / Toast / ErrorBanner — paired with Loader.tsx (+ ErrorBanner in App.tsx) */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-loader);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  pointer-events: none;
+}
+
+.loader__label {
+  font-size: var(--text-label);
+  font-weight: var(--weight);
+  text-transform: uppercase;
+  letter-spacing: var(--track);
+  color: var(--color-dark);
+  opacity: var(--mute-soft);
+}
+
+.error-banner,
+.toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-toast);
+  padding: var(--space-4) var(--space-6);
+  display: flex;
+  gap: var(--space-6);
+  align-items: center;
+  justify-content: center;
+  max-width: var(--toast-max);
+  text-align: center;
+}
+
+.error-banner {
+  top: calc(var(--header-h) + var(--space-4));
+}
+
+.toast {
+  bottom: var(--space-9);
+}

@@ -8,6 +8,7 @@ import {
   useRef,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { fetchChannel, searchChannels } from '../api/arena';
 import type {
   ArenaBlock,
@@ -17,8 +18,7 @@ import type {
   StreamColumn,
 } from '../types/arena';
 import { SAVED_MIXES_KEY } from '../types/arena';
-
-const DENSITY_KEY = 'arena-layout-density';
+import { collectThumbsFromColumns } from '../utils/mixThumbs';
 
 function readSavedMixes(): SavedMix[] {
   try {
@@ -69,8 +69,7 @@ function columnFromChannel(
 }
 
 function readDensity(): LayoutDensity {
-  const stored = localStorage.getItem(DENSITY_KEY);
-  return stored === 'focus' ? 'focus' : 'dense';
+  return 'focus';
 }
 
 interface State {
@@ -252,6 +251,7 @@ function reducer(state: State, action: Action): State {
 
 interface StreamContextValue {
   state: State;
+  isLab: boolean;
   openAddPanel: () => void;
   closeAddPanel: () => void;
   addChannelBySlug: (slug: string) => Promise<void>;
@@ -263,8 +263,8 @@ interface StreamContextValue {
   closeSearch: () => void;
   clearError: () => void;
   clearToast: () => void;
-  setDensity: (density: LayoutDensity) => void;
   loadMixHash: (hash: string) => void;
+  resetToIndex: () => void;
   copyMixLink: () => Promise<void>;
   saveCurrentMix: () => void;
   deleteSavedMix: (id: string) => void;
@@ -381,9 +381,8 @@ export function StreamProvider({
   }, [state.columns, state.hydrated, labMode]);
 
   useEffect(() => {
-    document.documentElement.dataset.density = state.density;
-    localStorage.setItem(DENSITY_KEY, state.density);
-  }, [state.density]);
+    document.documentElement.dataset.density = 'focus';
+  }, []);
 
   const openAddPanel = useCallback(() => dispatch({ type: 'OPEN_ADD' }), []);
   const closeAddPanel = useCallback(() => dispatch({ type: 'CLOSE_ADD' }), []);
@@ -396,10 +395,6 @@ export function StreamProvider({
     [],
   );
 
-  const setDensity = useCallback((density: LayoutDensity) => {
-    dispatch({ type: 'SET_DENSITY', density });
-  }, []);
-
   const loadMixHash = useCallback((hash: string) => {
     const clean = hash.replace(/^#/, '');
     if (!clean) {
@@ -409,6 +404,14 @@ export function StreamProvider({
     }
     window.location.hash = clean;
   }, []);
+
+  const resetToIndex = useCallback(() => {
+    dispatch({ type: 'CLOSE_ADD' });
+    dispatch({ type: 'SEARCH_CLOSE' });
+    dispatch({ type: 'CLOSE_BLOCK' });
+    dispatch({ type: 'SET_ERROR', error: null });
+    loadMixHash('');
+  }, [loadMixHash]);
 
   const copyMixLink = useCallback(async () => {
     const url = window.location.href;
@@ -433,12 +436,14 @@ export function StreamProvider({
     const name = window.prompt('Name this mix', defaultName);
     if (!name || !name.trim()) return;
     const hash = slugs.map(encodeURIComponent).join('&');
+    const thumbs = collectThumbsFromColumns(columnsRef.current);
     const next: SavedMix[] = [
       {
         id: `${Date.now()}`,
         name: name.trim(),
         hash,
         savedAt: Date.now(),
+        thumbs: thumbs.length ? thumbs : undefined,
       },
       ...readSavedMixes(),
     ].slice(0, 40);
@@ -478,7 +483,9 @@ export function StreamProvider({
       dispatch({ type: 'SET_TOAST', toast: 'Already in this mix' });
       return;
     }
-    dispatch({ type: 'SET_LOADING', loading: true, label: `Loading ${slug}…` });
+    flushSync(() => {
+      dispatch({ type: 'SET_LOADING', loading: true, label: `Loading ${slug}…` });
+    });
     try {
       const channel = await fetchChannel(slug);
       dispatch({
@@ -494,10 +501,12 @@ export function StreamProvider({
   }, []);
 
   const addChannelFromSearch = useCallback(async (slugOrId: string) => {
-    dispatch({
-      type: 'SET_LOADING',
-      loading: true,
-      label: 'Adding channel…',
+    flushSync(() => {
+      dispatch({
+        type: 'SET_LOADING',
+        loading: true,
+        label: 'Adding channel…',
+      });
     });
     try {
       const channel = await fetchChannel(slugOrId);
@@ -542,8 +551,15 @@ export function StreamProvider({
     try {
       const result = await searchChannels(q, page, 24);
       dispatch({ type: 'SEARCH_SUCCESS', result });
-    } catch {
-      dispatch({ type: 'SET_ERROR', error: `Search failed for “${q}”` });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      const rateLimited = /\b429\b/.test(msg);
+      dispatch({
+        type: 'SET_ERROR',
+        error: rateLimited
+          ? `Are.na is rate-limiting requests — try search again in a minute`
+          : `Search failed for “${q}”`,
+      });
     }
   }, []);
 
@@ -561,6 +577,7 @@ export function StreamProvider({
   const value = useMemo(
     () => ({
       state,
+      isLab: labMode,
       openAddPanel,
       closeAddPanel,
       addChannelBySlug,
@@ -572,8 +589,8 @@ export function StreamProvider({
       closeSearch,
       clearError,
       clearToast,
-      setDensity,
       loadMixHash,
+      resetToIndex,
       copyMixLink,
       saveCurrentMix,
       deleteSavedMix,
@@ -583,6 +600,7 @@ export function StreamProvider({
     }),
     [
       state,
+      labMode,
       openAddPanel,
       closeAddPanel,
       addChannelBySlug,
@@ -594,8 +612,8 @@ export function StreamProvider({
       closeSearch,
       clearError,
       clearToast,
-      setDensity,
       loadMixHash,
+      resetToIndex,
       copyMixLink,
       saveCurrentMix,
       deleteSavedMix,

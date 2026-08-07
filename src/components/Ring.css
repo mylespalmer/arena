@@ -1,0 +1,48 @@
+/* Ring — 12px circle · r 5.5 · circumference ≈ 34.558
+   4 dashes, pattern length 8.639 — divides the ring exactly.
+   Travelling one pattern length lands dashes where the next started. */
+
+.ring {
+  display: block;
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.ring__stroke {
+  fill: none;
+  stroke: var(--color-dark);
+  stroke-width: 1;
+  stroke-linecap: round;
+  animation:
+    ring-dash-cycle 2050ms ease-in-out infinite,
+    ring-dash-travel 4000ms linear infinite;
+}
+
+@keyframes ring-dash-cycle {
+  0% {
+    stroke-dasharray: 0 8.639;
+  }
+  33.3333% {
+    stroke-dasharray: 4.4 4.239;
+  }
+  66.6667% {
+    stroke-dasharray: 8.6 0.039;
+  }
+  100% {
+    stroke-dasharray: 0 8.639;
+  }
+}
+
+@keyframes ring-dash-travel {
+  to {
+    stroke-dashoffset: -8.639;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring__stroke {
+    animation: none;
+    stroke-dasharray: 0 8.639;
+  }
+}

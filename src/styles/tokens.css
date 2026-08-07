@@ -1,26 +1,179 @@
+/*
+  Design tokens — quiet arena feel, precise type, image-first layout.
+*/
+
 :root {
+  /* —— Color (arena indigo) —— */
   --color-dark: rgb(34, 19, 81);
   --color-light: rgb(230, 230, 230);
   --color-lightest: rgb(255, 255, 255);
-  --color-hover: blue;
+  --color-hover: rgb(88, 72, 168);
+  --color-muted: rgb(140, 140, 140);
+  --color-wash: var(--color-lightest);
+  --color-glass: rgba(255, 255, 255, 0.92);
+  --color-glass-strong: rgba(255, 255, 255, 0.97);
+  --color-glass-sticky: rgba(255, 255, 255, 0.97);
+  --color-dark-04: color-mix(in srgb, var(--color-dark) 4%, transparent);
 
-  --font: Helvetica, Arial, sans-serif;
-  --size: 10px;
-  --size-md: 18px;
+  /* Control state colors */
+  --color-link: var(--color-dark);
+  --color-link-hover: var(--color-hover);
+  --color-control: var(--color-dark);
+  --color-control-hover: var(--color-hover);
+  --color-control-muted: var(--color-muted);
+  --color-field-bg: transparent;
+  --color-field-bg-hover: transparent;
+  --color-field-bg-focus: var(--color-dark);
+  --color-field-text: var(--color-dark);
+  --color-field-text-focus: var(--color-light);
+  --color-field-border: var(--color-dark);
+  --color-field-border-hover: var(--color-hover);
+  --color-field-border-focus: var(--color-light);
+  --color-field-placeholder: var(--color-dark);
+  --color-field-placeholder-focus: var(--color-light);
+  --color-add-border: rgb(200, 200, 200);
+  --color-add-border-hover: var(--color-dark);
+  --color-add-text: rgb(100, 100, 100);
+  --color-add-text-hover: var(--color-dark);
+  --color-invert-bg: var(--color-dark);
+  --color-invert-text: var(--color-light);
+  --color-invert-action-hover: var(--color-light);
 
-  --pad: 10px;
+  /*
+    Type — three voices only:
+    1. body     12px lowercase  (--text-body)
+    2. label    10px uppercase  (--text-label / .eyebrow)
+    3. headline 16px            (--text-headline)
+    Same-size pull-forward: .text-strong / --weight-strong
+  */
+  --font: Arial, Helvetica, sans-serif;
+  --size-label: 10px;
+  --size-body: 12px;
+  --size-headline: 16px;
+
+  --text-label: var(--size-label);
+  --text-body: var(--size-body);
+  --text-headline: var(--size-headline);
+  /* aliases kept for existing selectors */
+  --text-micro: var(--text-label);
+  --text-caption: var(--text-label);
+  --text-help: var(--text-body);
+  --text-title: var(--text-headline);
+  --size-xs: var(--size-label);
+  --size-sm: var(--size-label);
+  --size: var(--size-body);
+  --size-lg: var(--size-body);
+  --size-md: var(--size-headline);
+
+  --weight: 400;
+  --weight-thin: 400;
+  --weight-strong: 600;
+  --leading-tight: 1.3;
+  --leading: 1.35;
+  --leading-body: 1.45;
+  --leading-copy: 1.45;
+  --track: 0.06em;
+  --track-wide: 0.08em;
+
+  /* —— Space —— */
+  --space-0: 0;
+  --space-px: 1px;
+  --space-1: 2px;
+  --space-1_5: 3px;
+  --space-2: 4px;
+  --space-2_5: 5px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 10px;
+  --space-6: 12px;
+  --space-7: 14px;
+  --space-8: 16px;
+  --space-9: 20px;
+  --space-10: 24px;
+  --space-11: 28px;
+  --space-12: 32px;
+  --space-13: 36px;
+  --space-14: 40px;
+  --space-15: 48px;
+  --space-16: 56px;
+  --space-17: 80px;
+  --space-18: 100px;
+  --pad: var(--space-5);
+
+  /* —— Border / radius / focus —— */
+  --radius: 3px;
+  --border-w: 1px;
+  --border: var(--border-w) solid var(--color-light);
+  --border-strong: var(--border-w) solid var(--color-dark);
+  --blur: 8px;
+  --focus-outline: none;
+  --focus-underline: underline;
+
+  /* —— Opacity —— */
+  --mute-faint: 0.35;
+  --mute: 0.45;
+  --mute-soft: 0.55;
+  --mute-hint: 0.7;
+  --mute-type: 0.4;
+  --drag-fade: 0.85;
+  --disabled-opacity: var(--mute-faint);
+  --reveal-hidden: 0;
+  --reveal-shown: 1;
+
+  /* —— Motion —— */
+  --ease: cubic-bezier(0.77, 0, 0.175, 1);
+  --duration: 150ms;
+  --duration-slow: 200ms;
+  --duration-spin: 2s;
+  --transition-color: color var(--duration) var(--ease);
+  --transition-opacity: opacity var(--duration) var(--ease);
+  --transition-border: border-color var(--duration) var(--ease),
+    color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+
+  /* —— Layout / chrome —— */
   --z-header: 900;
   --z-overlay: 950;
   --z-loader: 1000;
   --z-toast: 1100;
+  --z-lab: 1200;
 
-  --block-min-h: 28vh;
   --header-h: 40px;
-  --ease: cubic-bezier(0.77, 0, 0.175, 1);
+  --block-min-h: 70vh;
+  --block-dense-img: 220px;
+  --block-inner: 92%;
+  --block-inner-dense: 96%;
+  --block-media-max: 85vh;
+  --block-focus-img: 88vh;
+  --thumb: 48px;
+  --link-thumb: 72px;
+  --field-w: min(280px, 80vw);
+  --overlay-max: 560px;
+  --detail-max: 920px;
+  --detail-w: min(var(--detail-max), 92vw);
+  --saved-max: 320px;
+  --empty-max: 28ch;
+  --search-max: 1100px;
+  --search-card-min: 200px;
+  --toast-max: 90vw;
+  --lab-max: 1100px;
+  --lab-frame-min: 220px;
+  --lab-frame-tall: 520px;
+  --lab-frame-overlay: 480px;
+  --lab-frame-board: 640px;
+  --lab-intro-max: 52ch;
+  /* Height of sticky controls strip — used to pin it to the viewport bottom */
+  --column-controls-h: 2.5rem;
+  --column-header-top: 54px;
+  --column-header-fade: 65%;
 }
 
 html[data-density='focus'] {
   --block-min-h: 100vh;
+  --block-inner: 96%;
+}
+
+html[data-density='dense'] {
+  --block-min-h: auto;
 }
 
 *,
@@ -41,95 +194,23 @@ body,
 body {
   color: var(--color-dark);
   font-family: var(--font);
-  font-size: var(--size);
-  font-weight: 400;
+  font-size: var(--text-body);
+  font-weight: var(--weight);
   background: var(--color-lightest);
-  line-height: 1.35;
+  line-height: var(--leading);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
 }
 
 body.no-scroll {
   overflow: hidden;
 }
 
-a {
-  color: var(--color-dark);
-  text-decoration: none;
-}
-
-a:hover {
-  color: var(--color-hover);
-}
-
 button,
 input {
   font-family: inherit;
-  font-size: var(--size);
-  font-weight: 400;
-}
-
-/* Quiet text controls — not “buttons” */
-.quiet {
-  background: none;
-  border: none;
-  padding: 0;
-  margin: 0;
-  color: var(--color-dark);
-  cursor: pointer;
-  font-size: var(--size);
-  font-weight: 400;
-}
-
-.quiet:hover {
-  color: var(--color-hover);
-}
-
-.quiet[aria-pressed='true'] {
-  text-decoration: underline;
-}
-
-.quiet:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.field {
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-  border: 1px solid var(--color-dark);
-  border-radius: 3px;
-  color: var(--color-dark);
-  font-size: var(--size);
-  padding: 8px;
-  text-align: center;
-  width: min(280px, 80vw);
-}
-
-.field:focus {
-  outline: none;
-  background: var(--color-dark);
-  color: var(--color-light);
-  border-color: var(--color-light);
-}
-
-.field::placeholder {
-  color: var(--color-dark);
-}
-
-.field:focus::placeholder {
-  color: var(--color-light);
-}
-
-@keyframes load-spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  50% {
-    transform: rotate(360deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
+  font-size: var(--text-body);
+  font-weight: var(--weight);
 }
 
 @keyframes fade {

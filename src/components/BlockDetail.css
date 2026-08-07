@@ -1,0 +1,134 @@
+/* BlockDetail — paired with BlockDetail.tsx (also uses Overlay.css) */
+.overlay--detail {
+  justify-content: flex-start;
+  padding-top: calc(var(--header-h) + var(--space-8));
+  overflow-y: auto;
+}
+
+.detail {
+  width: var(--detail-w);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-9);
+  text-align: center;
+  padding: var(--space-9);
+}
+
+.detail__main,
+.detail__side {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.detail__class {
+  margin-bottom: var(--space-4);
+  order: 2;
+}
+
+.detail__title {
+  margin-bottom: var(--space-5);
+  order: 3;
+}
+
+.detail__image {
+  order: 1;
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: var(--block-focus-img);
+  height: auto;
+  margin: 0 auto var(--space-8);
+  object-fit: contain;
+}
+
+.detail__text,
+.detail__embed {
+  order: 4;
+  margin-bottom: var(--space-8);
+  line-height: var(--leading-body);
+  width: min(42ch, 100%);
+  text-align: center;
+}
+
+.detail__embed iframe {
+  max-width: 100%;
+}
+
+.detail__source {
+  order: 5;
+  word-break: break-all;
+  display: inline-block;
+  margin-bottom: var(--space-6);
+}
+
+.detail__status {
+  order: 6;
+  margin-top: var(--space-4);
+}
+
+.detail__status--loading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.detail__side-label {
+  margin-bottom: var(--space-5);
+}
+
+.detail__channels {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.detail__channels li {
+  text-align: center;
+}
+
+.detail__file {
+  margin: 0 auto var(--space-8);
+  width: min(280px, 60%);
+}
+
+.detail__thumbs {
+  order: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+  width: min(420px, 100%);
+  margin: 0 auto var(--space-8);
+}
+
+.detail__thumb {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: var(--color-light);
+  border-radius: var(--radius);
+}
+
+.detail__thumb--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-label);
+  opacity: var(--mute);
+}
+
+.detail__actions {
+  order: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+}

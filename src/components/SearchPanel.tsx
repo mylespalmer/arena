@@ -2,21 +2,26 @@ import { useEffect, useMemo, useState } from 'react';
 import { fetchChannelPreview } from '../api/arena';
 import type { ArenaBlock, ArenaChannelSummary } from '../types/arena';
 import { useStreams } from '../state/StreamContext';
+import './SearchPanel.css';
 
 type Enriched = ArenaChannelSummary & { previewContents?: ArenaBlock[] };
 
 export function SearchPanel() {
-  const { state, closeSearch, runSearch, addChannelFromSearch } = useStreams();
+  const { state, isLab, closeSearch, runSearch, addChannelFromSearch } = useStreams();
   const { search } = state;
   const [enriched, setEnriched] = useState<Record<number, Enriched>>({});
 
   useEffect(() => {
+    if (isLab) return;
     if (search.open) document.body.classList.add('no-scroll');
     else document.body.classList.remove('no-scroll');
     return () => document.body.classList.remove('no-scroll');
-  }, [search.open]);
+  }, [search.open, isLab]);
 
-  const channels = useMemo(() => search.result?.channels ?? [], [search.result]);
+  const channels = useMemo(
+    () => (search.result?.channels ?? []).filter((c) => (c.length ?? 0) > 0),
+    [search.result],
+  );
 
   useEffect(() => {
     if (!search.open || !channels.length) return;
@@ -26,7 +31,7 @@ export function SearchPanel() {
     );
 
     (async () => {
-      const concurrency = 6;
+      const concurrency = 2;
       for (let i = 0; i < missing.length; i += concurrency) {
         const batch = missing.slice(i, i + concurrency);
         const results = await Promise.allSettled(

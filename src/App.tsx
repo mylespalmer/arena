@@ -6,7 +6,10 @@ import { SearchPanel } from './components/SearchPanel';
 import { BlockDetail } from './components/BlockDetail';
 import { StreamBoard } from './components/StreamBoard';
 import { useStreams } from './state/StreamContext';
-import './styles/app.css';
+import './styles/tokens.css';
+import './styles/primitives.css';
+import './App.css';
+import './components/Loader.css';
 
 function ErrorBanner() {
   const { state, clearError } = useStreams();
@@ -28,7 +31,6 @@ function KeyboardShortcuts() {
     closeAddPanel,
     closeSearch,
     closeBlock,
-    setDensity,
     copyMixLink,
     saveCurrentMix,
   } = useStreams();
@@ -63,9 +65,6 @@ function KeyboardShortcuts() {
         e.preventDefault();
         openAddPanel();
       }
-      if (e.key === 'd' || e.key === 'D') {
-        setDensity(state.density === 'dense' ? 'focus' : 'dense');
-      }
       if (e.key === 's' || e.key === 'S') {
         if (!e.metaKey && !e.ctrlKey) {
           e.preventDefault();
@@ -84,12 +83,10 @@ function KeyboardShortcuts() {
     state.search.open,
     state.addPanelOpen,
     state.selectedBlock,
-    state.density,
     openAddPanel,
     closeAddPanel,
     closeSearch,
     closeBlock,
-    setDensity,
     copyMixLink,
     saveCurrentMix,
   ]);

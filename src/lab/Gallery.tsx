@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useEffect } from 'react';
 import {
   DndContext,
   PointerSensor,
@@ -26,7 +27,8 @@ import {
   fixtureSearchResult,
 } from './fixtures';
 import './gallery.css';
-import '../styles/app.css';
+import '../styles/tokens.css';
+import '../styles/primitives.css';
 
 function Frame({
   id,
@@ -78,12 +80,22 @@ export function Gallery() {
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
   );
 
+  useEffect(() => {
+    document.documentElement.dataset.gallery = '1';
+    document.body.classList.remove('no-scroll');
+    return () => {
+      delete document.documentElement.dataset.gallery;
+      document.body.classList.remove('no-scroll');
+    };
+  }, []);
+
   return (
     <div className="lab">
       <div className="lab__top">
         <div className="lab__title">Arena gallery</div>
         <nav className="lab__nav">
           <a href="#tokens">Tokens</a>
+          <a href="#type">Type</a>
           <a href="#controls">Controls</a>
           <a href="#blocks">Blocks</a>
           <a href="#s0">S0 Empty</a>
@@ -101,47 +113,127 @@ export function Gallery() {
 
       <div className="lab__body">
         <p className="lab__intro">
-          Every screen state and shared control, rendered from the real
-          components. Tweak <code>src/styles/tokens.css</code> and{' '}
-          <code>src/styles/app.css</code> (or a component file) and changes land
-          everywhere — including here. Open anytime via{' '}
+          Edit the sibling <code>.css</code> next to each component, or{' '}
+          <code>src/styles/tokens.css</code> /{' '}
+          <code>src/styles/primitives.css</code> for global values. See{' '}
+          <code>SCREEN_MAP.md</code> for the full map. Open anytime via{' '}
           <code>/?gallery=1</code>.
         </p>
 
         <section className="lab__section" id="tokens">
           <h2>Tokens</h2>
-          <p>Colour + type living in tokens.css</p>
-          <div className="lab-frame" style={{ padding: 16 }}>
-            <div className="lab-swatch">
-              <i style={{ background: 'rgb(34,19,81)' }} /> --color-dark
+          <p>Colour tokens — edit in tokens.css</p>
+          <div className="lab-frame lab-token-grid">
+            <div>
+              <div className="lab-swatch lab-swatch--dark">
+                <i /> --color-dark
+              </div>
+              <div className="lab-swatch lab-swatch--light">
+                <i /> --color-light
+              </div>
+              <div className="lab-swatch lab-swatch--lightest">
+                <i /> --color-lightest
+              </div>
+              <div className="lab-swatch lab-swatch--hover">
+                <i /> --color-hover
+              </div>
+              <div className="lab-swatch lab-swatch--muted">
+                <i /> --color-muted
+              </div>
+              <div className="lab-swatch lab-swatch--wash">
+                <i /> --color-wash
+              </div>
             </div>
-            <div className="lab-swatch">
-              <i style={{ background: 'rgb(230,230,230)' }} /> --color-light
+            <div className="lab-token-grid__type">
+              <div className="mute">
+                Control colors alias these (--color-control-hover,
+                --color-field-border-hover, etc.) so hover/focus can be retargeted
+                without hunting selectors.
+              </div>
             </div>
-            <div className="lab-swatch">
-              <i style={{ background: '#fff', border: '1px solid #ccc' }} />{' '}
-              --color-lightest
+          </div>
+        </section>
+
+        <section className="lab__section" id="type">
+          <h2>Type</h2>
+          <p>
+            Three voices: label 10px · body 12px · headline 16px. Use
+            .text-strong for weight at the same size.
+          </p>
+          <div className="lab-frame lab-type-stack">
+            <div className="text-label">
+              .text-label · 10px uppercase — labels / eyebrows
             </div>
-            <div style={{ marginTop: 12 }}>
-              Body type: Helvetica 10px · Help text uses 18px in overlays only
+            <div className="text-body">
+              .text-body · 12px lowercase — default UI
+            </div>
+            <div className="text-body text-strong">
+              .text-body.text-strong · 12px weight 600 — pull-forward
+            </div>
+            <div className="text-headline">
+              .text-headline · 16px — headlines
+            </div>
+            <div className="text-headline text-strong">
+              .text-headline.text-strong · 16px weight 600
             </div>
           </div>
         </section>
 
         <section className="lab__section" id="controls">
           <h2>Controls</h2>
-          <p>Quiet text actions and the field — not “button components”</p>
-          <div className="lab-frame--row">
-            <button type="button" className="quiet">
-              Quiet action
-            </button>
-            <button type="button" className="quiet" aria-pressed="true">
-              Pressed
-            </button>
-            <button type="button" className="header__add">
-              Add Channel
-            </button>
-            <input className="field" placeholder="Enter Channel Slug" readOnly />
+          <p>
+            Hover / focus / pressed / disabled — all from primitives.css
+          </p>
+
+          <div className="lab-control-grid">
+            <div className="lab-control-card surface">
+              <div className="eyebrow">Quiet</div>
+              <button type="button" className="quiet">
+                Default
+              </button>
+              <button type="button" className="quiet" aria-pressed="true">
+                Pressed
+              </button>
+              <button type="button" className="quiet" disabled>
+                Disabled
+              </button>
+              <a className="quiet" href="#controls">
+                As link
+              </a>
+            </div>
+
+            <div className="lab-control-card surface">
+              <div className="eyebrow">Add</div>
+              <button type="button" className="header__add">
+                Add Channel
+              </button>
+              <button type="button" className="header__add" disabled>
+                Disabled
+              </button>
+            </div>
+
+            <div className="lab-control-card surface">
+              <div className="eyebrow">Field</div>
+              <input className="field" placeholder="Placeholder" defaultValue="" />
+              <input className="field" defaultValue="With value" />
+              <input className="field" placeholder="Disabled" disabled />
+            </div>
+
+            <div className="lab-control-card surface">
+              <div className="eyebrow">Link</div>
+              <a href="#controls">Plain link</a>
+              <a className="link" href="#controls">
+                .link
+              </a>
+            </div>
+
+            <div className="lab-control-card invert lab-control-card--invert">
+              <div className="eyebrow">Invert / dismiss</div>
+              <span>Toast copy</span>
+              <button type="button" className="invert-action">
+                Dismiss
+              </button>
+            </div>
           </div>
         </section>
 
@@ -157,7 +249,10 @@ export function Gallery() {
           >
             <div className="lab-block-rail">
               {fixtureBlocks.map((b) => (
-                <BlockView key={b.id} block={b} />
+                <div className="lab-block-item" key={b.id}>
+                  <div className="lab-block-item__label">{b.class}</div>
+                  <BlockView block={b} />
+                </div>
               ))}
             </div>
           </LabShell>
@@ -166,10 +261,10 @@ export function Gallery() {
         <Frame
           id="s0"
           title="S0 — Empty"
-          note="EmptyHero + header chrome"
+          note="EmptyHero + saved mixes as blocks + header chrome"
           board
         >
-          <LabShell lab={{ hydrated: true, columns: [] }}>
+          <LabShell lab={{ hydrated: true, columns: [], savedMixes: fixtureSaved }}>
             <Header />
             <EmptyHero />
           </LabShell>
@@ -185,7 +280,7 @@ export function Gallery() {
             lab={{
               hydrated: true,
               columns: [fixtureColumn],
-              density: 'dense',
+              density: 'focus',
             }}
           >
             <Header />
@@ -268,7 +363,7 @@ export function Gallery() {
           </LabShell>
         </Frame>
 
-        <Frame id="s6" title="S6 — Toast / error" note="Status line">
+        <Frame id="s6" title="S6 — Toast / error" note="Status line" tall>
           <LabShell
             lab={{
               hydrated: true,
@@ -277,7 +372,16 @@ export function Gallery() {
               error: 'Could not load: missing-slug',
             }}
           >
-            <div style={{ minHeight: 120, position: 'relative' }}>
+            <div
+              style={{
+                minHeight: '100%',
+                height: '100%',
+                position: 'relative',
+                padding: 40,
+                opacity: 0.45,
+              }}
+            >
+              Board underneath…
               <Toast />
               <div className="error-banner" role="alert">
                 <span>Could not load: missing-slug</span>

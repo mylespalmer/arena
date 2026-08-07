@@ -1,0 +1,5 @@
+/* App shell — global tokens/primitives imported from App.tsx */
+.app {
+  min-height: 100vh;
+  overflow-x: clip;
+}

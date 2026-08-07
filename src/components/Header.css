@@ -1,0 +1,50 @@
+/* Header — paired with Header.tsx */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--header-h);
+  z-index: var(--z-header);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.header__center,
+.header__side {
+  pointer-events: auto;
+}
+
+.header__side {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: 0 var(--pad);
+  opacity: var(--reveal-hidden);
+  transition: var(--transition-opacity);
+}
+
+/* Only these strips — not Add Channel / whole header */
+.header__side:hover,
+.header__side:focus-within {
+  opacity: var(--reveal-shown);
+}
+
+.header__side--left {
+  left: 0;
+}
+
+.header__side--right {
+  right: 0;
+}
+
+@media (max-width: 720px) {
+  .header__side {
+    opacity: var(--reveal-shown);
+  }
+}

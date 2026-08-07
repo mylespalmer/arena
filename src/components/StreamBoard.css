@@ -1,0 +1,10 @@
+/* StreamBoard — equal-width columns, page scrolls the document */
+.stream-board {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: clip;
+}

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useStreams } from '../state/StreamContext';
+import './Overlay.css';
 
 export function AddPanel() {
   const {
     state,
+    isLab,
     closeAddPanel,
     addChannelBySlug,
     runSearch,
@@ -15,6 +17,7 @@ export function AddPanel() {
   const slugRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    if (isLab) return;
     if (state.addPanelOpen) {
       setSlug('');
       setTerm('');
@@ -24,7 +27,13 @@ export function AddPanel() {
       document.body.classList.remove('no-scroll');
     }
     return () => document.body.classList.remove('no-scroll');
-  }, [state.addPanelOpen]);
+  }, [state.addPanelOpen, isLab]);
+
+  useEffect(() => {
+    if (!isLab || !state.addPanelOpen) return;
+    setSlug('');
+    setTerm('');
+  }, [isLab, state.addPanelOpen]);
 
   if (!state.addPanelOpen) return null;
 

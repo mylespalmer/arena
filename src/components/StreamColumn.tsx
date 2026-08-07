@@ -4,6 +4,7 @@ import { CSS } from '@dnd-kit/utilities';
 import type { StreamColumn } from '../types/arena';
 import { BlockView } from './BlockView';
 import { useStreams } from '../state/StreamContext';
+import './StreamColumn.css';
 
 interface Props {
   column: StreamColumn;
@@ -42,26 +43,6 @@ export function StreamColumnView({ column }: Props) {
       className={`column${isDragging ? ' column--dragging' : ''}`}
       data-channel-slug={column.slug}
     >
-      <div className="column__controls">
-        <button
-          type="button"
-          className="quiet"
-          aria-label="Drag to reorder column"
-          {...attributes}
-          {...listeners}
-        >
-          Drag
-        </button>
-        {' / '}
-        <button type="button" className="quiet" onClick={() => shuffleColumn(column.slug)}>
-          Shuffle
-        </button>
-        {' / '}
-        <button type="button" className="quiet" onClick={() => removeColumn(column.slug)}>
-          Remove
-        </button>
-      </div>
-
       <header className="column__header">
         <div className="column__title">
           <span>{column.channel.title}</span>
@@ -101,7 +82,7 @@ export function StreamColumnView({ column }: Props) {
                     key={rel.id}
                     type="button"
                     className="quiet"
-                    onClick={() => void addChannelBySlug(rel.slug)}
+                    onClick={() => void addChannelBySlug(rel.slug || String(rel.id))}
                   >
                     {rel.title || rel.slug}
                   </button>
@@ -112,13 +93,35 @@ export function StreamColumnView({ column }: Props) {
         </div>
       </header>
 
-      {orderedBlocks.length === 0 ? (
-        <div className="column__empty">This channel has no blocks.</div>
-      ) : (
-        orderedBlocks.map((block) =>
-          block ? <BlockView key={block.id} block={block} /> : null,
-        )
-      )}
+      <div className="column__controls">
+        <button
+          type="button"
+          className="quiet"
+          aria-label="Drag to reorder column"
+          {...attributes}
+          {...listeners}
+        >
+          Drag
+        </button>
+        {' / '}
+        <button type="button" className="quiet" onClick={() => shuffleColumn(column.slug)}>
+          Shuffle
+        </button>
+        {' / '}
+        <button type="button" className="quiet" onClick={() => removeColumn(column.slug)}>
+          Remove
+        </button>
+      </div>
+
+      <div className="column__body">
+        {orderedBlocks.length === 0 ? (
+          <div className="column__empty">This channel has no blocks.</div>
+        ) : (
+          orderedBlocks.map((block) =>
+            block ? <BlockView key={block.id} block={block} /> : null,
+          )
+        )}
+      </div>
     </section>
   );
 }

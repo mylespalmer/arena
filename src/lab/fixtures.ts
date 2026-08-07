@@ -12,8 +12,8 @@ const user = {
   username: 'demo',
 };
 
-const img = (seed: string) =>
-  `https://placehold.co/640x480/221351/e6e6e6?text=${encodeURIComponent(seed)}`;
+/** Local static placeholder — no network */
+const PLACEHOLDER = '/placeholder.svg';
 
 export const fixtureBlocks: ArenaBlock[] = [
   {
@@ -21,8 +21,8 @@ export const fixtureBlocks: ArenaBlock[] = [
     title: 'Sample image',
     class: 'Image',
     image: {
-      display: { url: img('Image') },
-      thumb: { url: img('Image') },
+      display: { url: PLACEHOLDER },
+      thumb: { url: PLACEHOLDER },
     },
   },
   {
@@ -38,8 +38,8 @@ export const fixtureBlocks: ArenaBlock[] = [
     class: 'Link',
     source: { url: 'https://www.are.na' },
     image: {
-      display: { url: img('Link') },
-      thumb: { url: img('Link') },
+      display: { url: PLACEHOLDER },
+      thumb: { url: PLACEHOLDER },
     },
   },
   {
@@ -47,7 +47,7 @@ export const fixtureBlocks: ArenaBlock[] = [
     title: 'Media item',
     class: 'Media',
     source: { url: 'https://www.are.na' },
-    image: { display: { url: img('Media') } },
+    image: { display: { url: PLACEHOLDER }, thumb: { url: PLACEHOLDER } },
   },
   {
     id: 105,
@@ -58,6 +58,49 @@ export const fixtureBlocks: ArenaBlock[] = [
       url: 'https://www.are.na',
       content_type: 'application/pdf',
     },
+    // No image — gallery demos the file placeholder fallback
+  },
+  {
+    id: 106,
+    title: 'Scanned page',
+    class: 'Attachment',
+    attachment: {
+      file_name: 'scan.pdf',
+      url: 'https://www.are.na',
+      content_type: 'application/pdf',
+    },
+    image: {
+      display: { url: PLACEHOLDER },
+      thumb: { url: PLACEHOLDER },
+    },
+  },
+  {
+    id: 107,
+    title: 'Related channel',
+    class: 'Channel',
+    slug: 'demo-related',
+    length: 24,
+    user,
+    contents: [
+      {
+        id: 201,
+        title: 'Preview A',
+        class: 'Image',
+        image: { thumb: { url: PLACEHOLDER }, display: { url: PLACEHOLDER } },
+      },
+      {
+        id: 202,
+        title: 'Preview B',
+        class: 'Image',
+        image: { thumb: { url: PLACEHOLDER }, display: { url: PLACEHOLDER } },
+      },
+      {
+        id: 203,
+        title: 'Preview C',
+        class: 'Image',
+        image: { thumb: { url: PLACEHOLDER }, display: { url: PLACEHOLDER } },
+      },
+    ],
   },
 ];
 
@@ -135,5 +178,13 @@ export const fixtureSaved = [
     name: 'Research mix',
     hash: 'false-science&demo-channel',
     savedAt: Date.now(),
+    thumbs: [PLACEHOLDER, PLACEHOLDER, PLACEHOLDER, PLACEHOLDER, PLACEHOLDER, PLACEHOLDER],
+  },
+  {
+    id: '2',
+    name: 'Graphic design',
+    hash: 'graphic-design-is-a-fine-job-to-have',
+    savedAt: Date.now() - 86_400_000,
+    thumbs: [PLACEHOLDER, PLACEHOLDER, PLACEHOLDER],
   },
 ];

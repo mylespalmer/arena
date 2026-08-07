@@ -1,0 +1,73 @@
+/* EmptyHero — paired with EmptyHero.tsx */
+.empty {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-14);
+  color: var(--color-dark);
+  text-align: center;
+  padding: var(--space-14) var(--pad);
+  box-sizing: border-box;
+}
+
+.empty--has-mixes {
+  justify-content: flex-start;
+  padding-top: calc(var(--header-h) + var(--space-14));
+}
+
+.empty__mixes {
+  width: min(960px, 100%);
+}
+
+.empty__mixes-label {
+  margin-bottom: var(--space-7);
+  opacity: var(--mute);
+}
+
+.empty__mixes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--space-5);
+  width: 100%;
+}
+
+.empty__mixes .block--mix {
+  min-height: 0;
+  padding: var(--space-7) var(--space-5);
+  border: 1px solid var(--color-dark-04);
+  border-radius: var(--radius);
+}
+
+.empty__mixes .block--mix .block__inner {
+  width: 100%;
+  gap: var(--space-5);
+}
+
+.empty__mixes .block--mix .block__channel-thumbs {
+  width: min(160px, 85%);
+}
+
+.empty__mixes .block--mix .block__file {
+  width: min(120px, 70%);
+  max-height: 160px;
+}
+
+.empty__hint {
+  max-width: var(--empty-max);
+  line-height: var(--leading-copy);
+  text-align: center;
+}
+
+.empty__hint p {
+  margin: 0 0 var(--space-4);
+}
+
+.empty__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  justify-content: center;
+  margin-top: var(--space-7);
+}

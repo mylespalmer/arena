@@ -1,0 +1,318 @@
+/*
+  Shared design language — brutal / centered / technical.
+*/
+
+/* ========== Links ========== */
+a,
+.link {
+  color: var(--color-link);
+  text-decoration: none;
+  transition: var(--transition-color);
+}
+
+a:hover,
+.link:hover {
+  color: var(--color-link-hover);
+}
+
+a:focus-visible,
+.link:focus-visible {
+  color: var(--color-link-hover);
+  outline: var(--focus-outline);
+  text-decoration: var(--focus-underline);
+}
+
+/* ========== Quiet text control ========== */
+.quiet {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: var(--color-control);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--text-body);
+  font-weight: var(--weight);
+  line-height: inherit;
+  text-align: center;
+  text-transform: none;
+  letter-spacing: normal;
+  transition: var(--transition-color);
+}
+
+.quiet:hover {
+  color: var(--color-control-hover);
+}
+
+.quiet:focus-visible {
+  color: var(--color-control-hover);
+  outline: var(--focus-outline);
+  text-decoration: var(--focus-underline);
+}
+
+.quiet:active {
+  color: var(--color-control-hover);
+}
+
+.quiet[aria-pressed='true'] {
+  text-decoration: underline;
+}
+
+.quiet:disabled,
+.quiet[aria-disabled='true'] {
+  opacity: var(--disabled-opacity);
+  color: var(--color-control);
+  cursor: default;
+  text-decoration: none;
+}
+
+/* ========== Text field ========== */
+.field {
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--color-field-bg);
+  border: var(--border-w) solid var(--color-field-border);
+  border-radius: var(--radius);
+  color: var(--color-field-text);
+  font-family: inherit;
+  font-size: var(--text-body);
+  font-weight: var(--weight);
+  padding: var(--space-4);
+  text-align: center;
+  width: var(--field-w);
+  transition: var(--transition-border);
+}
+
+.field:hover:not(:disabled):not(:focus) {
+  background: var(--color-field-bg-hover);
+  border-color: var(--color-field-border-hover);
+}
+
+.field:focus {
+  outline: var(--focus-outline);
+  background: var(--color-field-bg-focus);
+  color: var(--color-field-text-focus);
+  border-color: var(--color-field-border-focus);
+}
+
+.field::placeholder {
+  color: var(--color-field-placeholder);
+  opacity: 1;
+  text-align: center;
+}
+
+.field:focus::placeholder {
+  color: var(--color-field-placeholder-focus);
+}
+
+.field:disabled {
+  opacity: var(--disabled-opacity);
+  cursor: default;
+}
+
+/* ========== Ghost add control ========== */
+.header__add {
+  border: var(--border-w) solid var(--color-add-border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-add-text);
+  font-family: inherit;
+  font-size: var(--text-body);
+  font-weight: var(--weight);
+  padding: var(--space-4);
+  cursor: pointer;
+  text-align: center;
+  text-transform: none;
+  letter-spacing: normal;
+  transition: var(--transition-border);
+}
+
+.header__add:hover {
+  border-color: var(--color-add-border-hover);
+  color: var(--color-add-text-hover);
+  background: transparent;
+}
+
+.header__add:focus-visible {
+  outline: var(--focus-outline);
+  border-color: var(--color-add-border-hover);
+  color: var(--color-add-text-hover);
+}
+
+.header__add:active {
+  border-color: var(--color-add-border-hover);
+  color: var(--color-add-text-hover);
+}
+
+.header__add:disabled {
+  opacity: var(--disabled-opacity);
+  cursor: default;
+}
+
+/* ========== Invert chrome + dismiss ========== */
+.invert,
+.error-banner,
+.toast {
+  background: var(--color-invert-bg);
+  color: var(--color-invert-text);
+  font-size: var(--text-body);
+  border-radius: var(--radius);
+}
+
+.invert-action,
+.error-banner button,
+.toast button {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  font-family: inherit;
+  font-size: var(--text-body);
+  font-weight: var(--weight);
+  padding: 0;
+  transition: opacity var(--duration) var(--ease);
+}
+
+.invert-action:hover,
+.error-banner button:hover,
+.toast button:hover {
+  opacity: var(--mute-hint);
+}
+
+.invert-action:focus-visible,
+.error-banner button:focus-visible,
+.toast button:focus-visible {
+  outline: var(--focus-outline);
+  opacity: 1;
+  text-decoration: underline;
+}
+
+/* ========== Type — three voices ========== */
+
+/* 1. Body — 12px lowercase */
+.text-body,
+.empty__hint p,
+.search-panel__meta,
+.column__controls,
+.block__text,
+.error-banner,
+.toast,
+.text-help,
+.overlay__help,
+.search-panel__bar {
+  font-size: var(--text-body);
+  font-weight: var(--weight);
+  line-height: var(--leading);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* 2. Label — 10px uppercase */
+.text-label,
+.eyebrow,
+.detail__class,
+.detail__side-label,
+.overlay__saved-title,
+.column__title,
+.block__type,
+.lab__title,
+.lab__section h2,
+.lab-block-item__label,
+.text-micro,
+.text-caption,
+.search-item__thumb--empty {
+  font-size: var(--text-label);
+  font-weight: var(--weight);
+  text-transform: uppercase;
+  letter-spacing: var(--track);
+  line-height: var(--leading-tight);
+}
+
+.lab__title,
+.lab__section h2 {
+  letter-spacing: var(--track-wide);
+}
+
+/* 3. Headline — 16px */
+.text-headline,
+.text-title,
+.detail__title {
+  font-size: var(--text-headline);
+  font-weight: var(--weight);
+  line-height: var(--leading-tight);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* Same-size emphasis (body or headline) */
+.text-strong,
+.detail__title,
+.search-item__title,
+.block__link-body strong {
+  font-weight: var(--weight-strong);
+}
+
+/* ========== Opacity ========== */
+.mute {
+  opacity: var(--mute);
+}
+
+.mute--soft {
+  opacity: var(--mute-soft);
+}
+
+.mute--faint {
+  opacity: var(--mute-faint);
+}
+
+.mute--hint {
+  opacity: var(--mute-hint);
+}
+
+.empty,
+.column__empty,
+.detail__meta,
+.detail__class,
+.detail__side-label,
+.search-item__thumb--empty,
+.lab-block-item__label {
+  opacity: var(--mute);
+}
+
+.overlay__saved-title,
+.detail__status,
+.lab__section p {
+  opacity: var(--mute-soft);
+}
+
+.header__side {
+  opacity: var(--mute-faint);
+}
+
+.lab__intro {
+  opacity: var(--mute-hint);
+}
+
+/* ========== Surfaces ========== */
+.surface,
+.lab-frame,
+.lab-frame--row,
+.lab-block-rail {
+  border: var(--border);
+  background: var(--color-lightest);
+  border-radius: var(--radius);
+}
+
+.glass,
+.overlay {
+  background: var(--color-glass);
+  -webkit-backdrop-filter: blur(var(--blur));
+  backdrop-filter: blur(var(--blur));
+}
+
+.search-panel {
+  background: var(--color-glass-strong);
+  -webkit-backdrop-filter: blur(var(--blur));
+  backdrop-filter: blur(var(--blur));
+}

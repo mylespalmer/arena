@@ -40,6 +40,12 @@ export interface ArenaBlock {
   source?: ArenaSource | null;
   attachment?: { url?: string; file_name?: string; content_type?: string } | null;
   embed?: { html?: string | null; url?: string | null } | null;
+  /** Present when class === 'Channel' (nested channel connection) */
+  slug?: string;
+  length?: number;
+  user?: ArenaUser;
+  contents?: ArenaBlock[] | null;
+  follower_count?: number;
 }
 
 export interface ArenaChannelSummary {
@@ -77,6 +83,8 @@ export interface SavedMix {
   name: string;
   hash: string;
   savedAt: number;
+  /** Snapshot / refreshed image URLs for homepage preview */
+  thumbs?: string[];
 }
 
 /** Quiet starter links for empty state */

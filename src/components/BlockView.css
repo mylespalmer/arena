@@ -1,0 +1,220 @@
+/* BlockView — paired with BlockView.tsx */
+.block {
+  min-height: var(--block-min-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--space-8) var(--space-5);
+  position: relative;
+  cursor: pointer;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+html[data-density='dense'] .block {
+  min-height: auto;
+  padding: var(--space-7) var(--space-5);
+}
+
+html[data-density='dense'] .block__inner img {
+  max-height: min(50vh, 480px);
+  width: 100%;
+}
+
+.block__inner {
+  width: var(--block-inner);
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  text-align: center;
+}
+
+html[data-density='dense'] .block__inner {
+  width: var(--block-inner-dense);
+  height: auto;
+}
+
+.block__type {
+  position: absolute;
+  top: var(--space-5);
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: var(--reveal-hidden);
+  transition: var(--transition-opacity);
+}
+
+.block:hover .block__type {
+  opacity: var(--mute-type);
+}
+
+.block__inner img {
+  max-width: 100%;
+  max-height: var(--block-media-max);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+html[data-density='focus'] .block__inner img {
+  max-height: var(--block-focus-img);
+  max-width: 100%;
+}
+
+.block__embed {
+  width: 100%;
+  max-height: var(--block-media-max);
+  overflow: auto;
+}
+
+.block__embed iframe {
+  max-width: 100%;
+}
+
+.block__text {
+  line-height: var(--leading-body);
+  text-align: center;
+  width: min(40ch, 100%);
+  overflow: auto;
+  max-height: var(--block-media-max);
+}
+
+html[data-density='focus'] .block__text {
+  width: min(36ch, 100%);
+}
+
+.block__text p {
+  margin: 0 0 0.75em;
+  text-align: center;
+}
+
+.block__link-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  width: min(42ch, 100%);
+}
+
+.block__link-body strong {
+  text-transform: none;
+}
+
+.block__link-url {
+  word-break: break-all;
+}
+
+/* Link / Media — asset as large as possible, aspect retained; URL only via .block__caption */
+.block--media {
+  padding: var(--space-5);
+}
+
+.block--media .block__inner {
+  width: 100%;
+  height: auto;
+  gap: var(--space-4);
+}
+
+.block--media .block__asset,
+.block--media .block__inner > img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: var(--block-media-max);
+  object-fit: contain;
+  object-position: center;
+}
+
+html[data-density='dense'] .block--media .block__asset,
+html[data-density='dense'] .block--media .block__inner > img {
+  max-height: min(50vh, 480px);
+}
+
+html[data-density='focus'] .block--media .block__asset,
+html[data-density='focus'] .block--media .block__inner > img {
+  max-height: var(--block-focus-img);
+}
+
+.block__channel-thumbs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-1);
+  width: min(240px, 80%);
+  max-width: 100%;
+}
+
+.block__channel-thumbs img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  max-height: none;
+}
+
+.block__channel-meta {
+  opacity: var(--mute);
+  font-size: var(--text-body);
+}
+
+.block--channel .block__inner {
+  width: 100%;
+  gap: var(--space-5);
+}
+
+.block__channel-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  width: 100%;
+}
+
+.block__file {
+  width: min(220px, 70%);
+  aspect-ratio: 3 / 4;
+  max-height: var(--block-media-max);
+  border: var(--border-strong);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-lightest);
+}
+
+.block__file-mark {
+  font-size: var(--text-label);
+  font-weight: var(--weight-strong);
+  text-transform: uppercase;
+  letter-spacing: var(--track);
+}
+
+.block__file-link {
+  font-size: var(--text-body);
+}
+
+.block__attachment {
+  text-align: center;
+  width: 100%;
+}
+
+.block__caption {
+  opacity: var(--reveal-hidden);
+  padding-top: var(--space-5);
+  word-wrap: break-word;
+  max-width: 100%;
+  transition: var(--transition-opacity);
+  text-align: center;
+  width: 100%;
+}
+
+.block:hover .block__caption,
+.block:focus-within .block__caption {
+  opacity: var(--reveal-shown);
+}

@@ -1,11 +1,16 @@
 import { useStreams } from '../state/StreamContext';
+import { Ring } from './Ring';
+import './Loader.css';
 
 export function Loader() {
   const { state } = useStreams();
   if (!state.loading) return null;
+  const label = state.loadingLabel || 'Loading';
+
   return (
-    <div className="loader" aria-live="polite" aria-busy="true">
-      <div className="loader__icon">{state.loadingLabel || 'Loading'}</div>
+    <div className="loader" aria-live="polite" aria-busy="true" aria-label={label}>
+      <Ring className="loader__ring" />
+      <div className="loader__label">{label}</div>
     </div>
   );
 }

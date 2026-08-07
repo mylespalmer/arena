@@ -6,6 +6,7 @@ import {
   useSensors,
   type DragEndEvent,
 } from '@dnd-kit/core';
+import { restrictToParentElement } from '@dnd-kit/modifiers';
 import {
   SortableContext,
   horizontalListSortingStrategy,
@@ -14,6 +15,7 @@ import {
 import { useStreams } from '../state/StreamContext';
 import { StreamColumnView } from './StreamColumn';
 import { EmptyHero } from './EmptyHero';
+import './StreamBoard.css';
 
 export function StreamBoard() {
   const { state, reorderColumns } = useStreams();
@@ -44,6 +46,7 @@ export function StreamBoard() {
     <DndContext
       sensors={sensors}
       collisionDetection={closestCenter}
+      modifiers={[restrictToParentElement]}
       onDragEnd={onDragEnd}
     >
       <SortableContext items={slugs} strategy={horizontalListSortingStrategy}>
